@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:wm_ui/src/tokens.dart';
 
 class WmPrimaryButton extends StatelessWidget {
   const WmPrimaryButton({
@@ -16,29 +15,21 @@ class WmPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
     return SizedBox(
       width: double.infinity,
-      height: WmTokens.buttonHeight,
       child: FilledButton(
         onPressed: enabled ? onPressed : null,
-        style: FilledButton.styleFrom(
-          backgroundColor: WmTokens.primary,
-          disabledBackgroundColor: WmTokens.surfaceMuted,
-          foregroundColor: WmTokens.onPrimary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(WmTokens.radius12),
-          ),
-        ),
         child: loading
-            ? const SizedBox(
-                width: WmTokens.iconMd,
-                height: WmTokens.iconMd,
+            ? SizedBox(
+                width: 18,
+                height: 18,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: WmTokens.onPrimary,
+                  color: onPrimary,
                 ),
               )
-            : Text(label, style: Theme.of(context).textTheme.labelLarge),
+            : Text(label),
       ),
     );
   }

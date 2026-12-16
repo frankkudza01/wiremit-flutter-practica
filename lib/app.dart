@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:wm_ui/wm_ui.dart';
+import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/features/dashboard/dashboard_screen.dart';
 
 class WiremitApp extends StatelessWidget {
@@ -10,7 +10,8 @@ class WiremitApp extends StatelessWidget {
     return MaterialApp(
       title: 'Wiremit',
       debugShowCheckedModeBanner: false,
-      theme: wmTheme(),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       home: const DashboardScreen(),
     );
   }

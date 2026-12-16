@@ -4,6 +4,8 @@ import 'package:local_auth/local_auth.dart';
 import 'package:wm_ui/wm_ui.dart';
 import 'package:wiremit_app/data/models/dashboard_models.dart';
 import 'package:wiremit_app/features/wallet/virtual_card_preview.dart';
+import 'package:wiremit_app/core/theme/theme.dart';
+import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/providers.dart';
 
 class WalletFlowScreen extends ConsumerStatefulWidget {
@@ -29,28 +31,29 @@ class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
         data: (data) => WmScreen(
+          padding: const EdgeInsets.all(AppTokens.screenPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               VirtualCardPreview(card: data.virtualCard),
-              const SizedBox(height: WmTokens.space24),
+              const SizedBox(height: AppTokens.space24),
               Text(
                 'Your virtual card will appear in ${wallet.walletLabel}. '
                 'Use device security to confirm.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: WmTokens.space16),
+              const SizedBox(height: AppTokens.space16),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _accepted,
-                activeColor: WmTokens.primary,
+                activeColor: context.palette.primary,
                 onChanged: (v) => setState(() => _accepted = v ?? false),
                 title: const Text('I agree to the card terms'),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
               if (_error != null) ...[
-                const SizedBox(height: WmTokens.space8),
-                Text(_error!, style: const TextStyle(color: WmTokens.error)),
+                const SizedBox(height: AppTokens.space8),
+                Text(_error!, style: TextStyle(color: context.palette.error)),
               ],
               const Spacer(),
               WmPrimaryButton(
