@@ -29,6 +29,17 @@ flutter test --update-goldens test/golden/status_chip_golden_test.dart
 
 On Android and iOS, onboarding flags and the AES-GCM capture key are stored in `flutter_secure_storage`. On Linux and web, the app falls back to `MemoryAppPrefs` and `MemoryKeyVault` so it runs cleanly without `libsecret`.
 
+### Environments Tested
+
+- Linux Flutter test runner (`flutter test`) including 360 × 640 px small-screen viewport tests at 200% text scale (`test/a11y_scale_test.dart`) and light/dark golden tests (`test/golden/status_chip_golden_test.dart`).
+- GitHub Actions `ubuntu-latest` CI pipeline running `flutter analyze` and `flutter test` across both the app and `packages/wm_ui`.
+
+### Wallet Platform Guidelines
+
+- **Apple Wallet (iOS)**: Uses the `Add to Apple Wallet` wording with an 8 px corner radius, black button surface in light mode and white button surface in dark mode per Apple's Add to Apple Wallet button guidelines, and hides the CTA once provisioned (`In Apple Wallet`).
+- **Google Wallet (Android)**: Uses the `Add to Google Wallet` wording with a full pill radius and black surface per Google Wallet brand guidelines, and replaces the CTA with an `In Google Wallet` status card once provisioned.
+- **Card security**: PAN and CVV are masked by default on `CardDetailsScreen`, require device biometric/passcode confirmation to reveal, auto-hide after 30 seconds, and immediately re-mask via `WidgetsBindingObserver` whenever the app leaves `AppLifecycleState.resumed` (app switcher / background). Card numbers are never logged.
+
 ### Debug Switches
 
 In debug builds (`kDebugMode`), the dashboard shows a **Component gallery** row at the bottom of the header section. Opening it gives access to:
@@ -131,6 +142,11 @@ Whenever visual polish competed with legibility or resilience, function won:
 - Buttons, segmented controls, and `CodeInput` cells grow vertically under large font scales instead of truncating text inside a fixed 48 px box.
 - `LivenessScreen` drops continuous ring interpolation when `MediaQuery.disableAnimationsOf(context)` is true, and loading buttons render a static indicator instead of spinning.
 - Capture screens stay scrollable on compact viewports so the primary action is always reachable.
+
+## Assumptions and What I Would Do Next
+
+- **Assumptions**: Verification review (`In review`) is a terminal local state for this mock; no backend polling or webhook updates it to `Verified` automatically. The mock card reveals a static masked/test PAN on biometric confirmation for demonstration purposes.
+- **With more time**: Add a dedicated Profile tab screen with language/notification preferences and a manual "Simulate verification approved" debug trigger, integrate `FLAG_SECURE` on Android for `CardDetailsScreen`, and add integration tests driving Flows A and B on a physical Android/iOS device.
 
 ## Additional Docs
 
