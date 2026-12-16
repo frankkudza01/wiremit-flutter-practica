@@ -24,6 +24,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Wiremit uses the camera for identity liveness checks.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Wiremit uses Face ID to confirm adding your card to the wallet.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Wiremit lets you upload an ID document from your library.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
