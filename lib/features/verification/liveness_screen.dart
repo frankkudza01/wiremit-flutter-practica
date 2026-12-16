@@ -70,26 +70,25 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Liveness check')),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppTokens.screenPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const StepIndicator(count: 3, index: 1),
               const SizedBox(height: AppTokens.space12),
-              Expanded(
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: ProgressRing(
-                      value: progress,
-                      child: ClipOval(
-                        child: ColoredBox(
-                          color: context.palette.background,
-                          child: _camera == null
-                              ? _CameraNote(message: _cameraNote)
-                              : CameraPreview(_camera!),
-                        ),
+              Center(
+                child: SizedBox(
+                  width: 220,
+                  height: 220,
+                  child: ProgressRing(
+                    value: progress,
+                    child: ClipOval(
+                      child: ColoredBox(
+                        color: context.palette.background,
+                        child: _camera == null
+                            ? _CameraNote(message: _cameraNote)
+                            : CameraPreview(_camera!),
                       ),
                     ),
                   ),

@@ -18,53 +18,64 @@ class WalletFlowScreen extends ConsumerStatefulWidget {
 class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
   var _accepted = false;
   var _busy = false;
+  var _code = '';
   String? _error;
 
   @override
   Widget build(BuildContext context) {
     final dash = ref.watch(dashboardProvider);
     final wallet = ref.watch(walletAdapterProvider);
+    final canSubmit = _accepted && _code.length == 6 && !_busy;
 
     return Scaffold(
       appBar: AppBar(title: Text('Add to ${wallet.walletLabel}')),
       body: dash.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
-        data: (data) => WmScreen(
-          padding: const EdgeInsets.all(AppTokens.screenPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              VirtualCardPreview(card: data.card),
-              const SizedBox(height: AppTokens.space24),
-              Text(
-                'Your virtual card will appear in ${wallet.walletLabel}. '
-                'Use device security to confirm.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppTokens.space16),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _accepted,
-                activeColor: context.palette.primary,
-                onChanged: (v) => setState(() => _accepted = v ?? false),
-                title: const Text('I agree to the card terms'),
-                controlAffinity: ListTileControlAffinity.leading,
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: AppTokens.space8),
-                Text(_error!, style: TextStyle(color: context.palette.error)),
+        data: (data) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppTokens.screenPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                VirtualCardPreview(card: data.card),
+                const SizedBox(height: AppTokens.space24),
+                Text(
+                  'Your virtual card will appear in ${wallet.walletLabel}. '
+                  'Enter the 6-digit code sent to your phone to confirm.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppTokens.space16),
+                CodeInput(
+                  semanticsLabel: 'Wallet confirmation code',
+                  onChanged: (value) => setState(() {
+                    _code = value;
+                    _error = null;
+                  }),
+                ),
+                const SizedBox(height: AppTokens.space16),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _accepted,
+                  activeColor: context.palette.primary,
+                  onChanged: (v) => setState(() => _accepted = v ?? false),
+                  title: const Text('I agree to the card terms'),
+                  controlAffinity: ListTileControlAffinity.leading,
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: AppTokens.space8),
+                  Text(_error!, style: TextStyle(color: context.palette.error)),
+                ],
+                const SizedBox(height: AppTokens.space24),
+                WalletButton(
+                  brand: wallet.walletLabel.contains('Apple')
+                      ? WalletBrand.apple
+                      : WalletBrand.google,
+                  loading: _busy,
+                  onPressed: canSubmit ? () => _provision(data.card) : null,
+                ),
               ],
-              const Spacer(),
-              WalletButton(
-                brand: wallet.walletLabel.contains('Apple')
-                    ? WalletBrand.apple
-                    : WalletBrand.google,
-                loading: _busy,
-                onPressed:
-                    _accepted && !_busy ? () => _provision(data.card) : null,
-              ),
-            ],
+            ),
           ),
         ),
       ),

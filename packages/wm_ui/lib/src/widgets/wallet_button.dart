@@ -41,12 +41,15 @@ class WalletButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       child: ExcludeSemantics(
-        child: SizedBox(
-          width: double.infinity,
-          height: colors.touchTarget,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: double.infinity,
+            minHeight: colors.touchTarget,
+          ),
           child: FilledButton.icon(
             onPressed: enabled ? onPressed : null,
             style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               backgroundColor: background,
               foregroundColor: foreground,
               disabledBackgroundColor: colors.border,
@@ -66,7 +69,7 @@ class WalletButton extends StatelessWidget {
                     ),
                   )
                 : Icon(Icons.account_balance_wallet, color: foreground),
-            label: Text(label),
+            label: Text(label, textAlign: TextAlign.center),
           ),
         ),
       ),
