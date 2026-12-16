@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wm_ui/wm_ui.dart';
 import 'package:wiremit_app/core/clock.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/features/dashboard/dashboard_screen.dart';
@@ -73,6 +74,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('loading button uses static indicator when reduce motion is on',
+      (tester) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: WmPrimaryButton(
+              label: 'Save',
+              loading: true,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final indicator = tester.widget<CircularProgressIndicator>(
+      find.byType(CircularProgressIndicator),
+    );
+    expect(indicator.value, isNotNull);
+  });
 }
 
 class _FixedClock implements Clock {

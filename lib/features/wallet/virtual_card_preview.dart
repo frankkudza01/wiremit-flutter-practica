@@ -12,8 +12,12 @@ class VirtualCardPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.palette;
     final onCard = Theme.of(context).colorScheme.onPrimary;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 190),
+    return Semantics(
+      label: 'Wiremit virtual card ending in ${card.lastFour}, '
+          'cardholder ${card.holderName}, expires ${card.expiryLabel}',
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 190),
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTokens.radius12),
@@ -74,6 +78,8 @@ class VirtualCardPreview extends StatelessWidget {
             ],
           ),
         ),
+      ),
+      ),
       ),
     );
   }

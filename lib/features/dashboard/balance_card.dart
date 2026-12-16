@@ -13,25 +13,27 @@ class BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppTokens.screenPadding),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radius12),
-        border: Border.all(color: colors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Available balance',
-              style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: AppTokens.space8),
-          AmountText(
-            text: formatMoney(balance.amount, balance.currency),
-            style: Theme.of(context).textTheme.displayLarge,
-          ),
-        ],
+    return MergeSemantics(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppTokens.screenPadding),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(AppTokens.radius12),
+          border: Border.all(color: colors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Available balance',
+                style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: AppTokens.space8),
+            AmountText(
+              text: formatMoney(balance.amount, balance.currency),
+              style: Theme.of(context).textTheme.displayLarge,
+            ),
+          ],
+        ),
       ),
     );
   }

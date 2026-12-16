@@ -64,6 +64,9 @@ class WalletButton extends StatelessWidget {
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
+                      value: MediaQuery.disableAnimationsOf(context)
+                          ? 0.75
+                          : null,
                       strokeWidth: 2,
                       color: foreground,
                     ),

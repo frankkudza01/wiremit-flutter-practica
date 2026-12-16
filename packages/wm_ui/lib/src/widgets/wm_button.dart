@@ -23,11 +23,13 @@ class WmButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = WmColors.of(context);
     final enabled = onPressed != null && !loading;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final child = loading
         ? SizedBox(
             width: 18,
             height: 18,
             child: CircularProgressIndicator(
+              value: reduceMotion ? 0.75 : null,
               strokeWidth: 2,
               color: kind == WmButtonKind.primary
                   ? colors.onPrimary

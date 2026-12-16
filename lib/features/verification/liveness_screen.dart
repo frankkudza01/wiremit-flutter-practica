@@ -78,17 +78,20 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
               const StepIndicator(count: 3, index: 1),
               const SizedBox(height: AppTokens.space12),
               Center(
-                child: SizedBox(
-                  width: 220,
-                  height: 220,
-                  child: ProgressRing(
-                    value: progress,
-                    child: ClipOval(
-                      child: ColoredBox(
-                        color: context.palette.background,
-                        child: _camera == null
-                            ? _CameraNote(message: _cameraNote)
-                            : CameraPreview(_camera!),
+                child: Semantics(
+                  label: 'Liveness progress ${(progress * 100).round()} percent',
+                  child: SizedBox(
+                    width: 220,
+                    height: 220,
+                    child: ProgressRing(
+                      value: progress,
+                      child: ClipOval(
+                        child: ColoredBox(
+                          color: context.palette.background,
+                          child: _camera == null
+                              ? _CameraNote(message: _cameraNote)
+                              : CameraPreview(_camera!),
+                        ),
                       ),
                     ),
                   ),
@@ -266,18 +269,28 @@ class _CheckChip extends StatelessWidget {
         : active
             ? colors.primary
             : colors.textSecondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.space12,
-        vertical: AppTokens.space8,
-      ),
-      decoration: BoxDecoration(
-        color: ink.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: ink),
+    final stateLabel = done
+        ? 'completed'
+        : active
+            ? 'in progress'
+            : 'pending';
+    return Semantics(
+      label: '$label, $stateLabel',
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space12,
+          vertical: AppTokens.space8,
+        ),
+        decoration: BoxDecoration(
+          color: ink.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        ),
+        child: ExcludeSemantics(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: ink),
+          ),
+        ),
       ),
     );
   }

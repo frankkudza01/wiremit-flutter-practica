@@ -15,9 +15,13 @@ class TransactionTile extends StatelessWidget {
     final colors = context.palette;
     final amountColor = item.isCredit ? colors.success : colors.textPrimary;
     final when = _dayLabel(item.occurredAt.toLocal());
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
-      child: Row(
+    return Semantics(
+      label: '${item.name}, ${formatMoney(item.amount, item.currency)}, '
+          '${item.status.name}, $when',
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
+          child: Row(
         children: [
           CircleAvatar(
             radius: AppTokens.space16,
@@ -60,6 +64,8 @@ class TransactionTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }
