@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract interface class KeyVault {
@@ -63,29 +64,43 @@ class EncryptedCaptureStore {
   final Directory? _directory;
   final AesGcm _cipher;
   final _files = <String, File>{};
+  final _memory = <String, Uint8List>{};
 
-  bool get hasFiles => _files.isNotEmpty;
+  bool get hasFiles => _files.isNotEmpty || _memory.isNotEmpty;
 
-  Future<File> save(String slot, Uint8List plaintext) async {
+  Future<File?> save(String slot, Uint8List plaintext) async {
     final secretKey = await _key();
     final box = await _cipher.encrypt(plaintext, secretKey: secretKey);
     final payload = BytesBuilder(copy: false)
       ..add(box.nonce)
       ..add(box.mac.bytes)
       ..add(box.cipherText);
+    final encrypted = payload.takeBytes();
+
+    if (kIsWeb) {
+      _memory[slot] = encrypted;
+      return null;
+    }
 
     final dir = _dir();
     final safeSlot = slot.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     final file = File('${dir.path}/$safeSlot.enc');
-    file.writeAsBytesSync(payload.takeBytes(), flush: true);
+    file.writeAsBytesSync(encrypted, flush: true);
     _files[slot] = file;
     return file;
   }
 
   Future<Uint8List?> read(String slot) async {
-    final file = _files[slot];
-    if (file == null || !file.existsSync()) return null;
-    final raw = file.readAsBytesSync();
+    final Uint8List raw;
+    if (kIsWeb) {
+      final bytes = _memory[slot];
+      if (bytes == null) return null;
+      raw = bytes;
+    } else {
+      final file = _files[slot];
+      if (file == null || !file.existsSync()) return null;
+      raw = file.readAsBytesSync();
+    }
     if (raw.length < _nonceLength + _macLength) {
       throw const FormatException('Corrupt encrypted capture.');
     }
@@ -99,6 +114,7 @@ class EncryptedCaptureStore {
   }
 
   Future<void> deleteSlot(String slot) async {
+    _memory.remove(slot);
     final file = _files.remove(slot);
     if (file != null && file.existsSync()) {
       file.deleteSync();
@@ -106,6 +122,7 @@ class EncryptedCaptureStore {
   }
 
   Future<void> clear() async {
+    _memory.clear();
     final pending = _files.values.toList();
     _files.clear();
     for (final file in pending) {
