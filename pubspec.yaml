@@ -30,7 +30,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/mock/dashboard_seed.json
+    - assets/mock/dashboard.json
   fonts:
     - family: Poppins
       fonts:

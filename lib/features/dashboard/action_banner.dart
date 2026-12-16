@@ -61,7 +61,10 @@ class ActionBanner extends StatelessWidget {
               const SizedBox(width: AppTokens.space8),
               Text(
                 actionLabel,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(color: accent),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: accent),
               ),
             ],
           ),

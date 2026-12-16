@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:wm_ui/wm_ui.dart';
-import 'package:wiremit_app/data/models/dashboard_models.dart';
+import 'package:wiremit_app/features/dashboard/domain/dashboard.dart';
 import 'package:wiremit_app/features/wallet/virtual_card_preview.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
@@ -35,7 +35,7 @@ class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              VirtualCardPreview(card: data.virtualCard),
+              VirtualCardPreview(card: data.card),
               const SizedBox(height: AppTokens.space24),
               Text(
                 'Your virtual card will appear in ${wallet.walletLabel}. '
@@ -61,9 +61,8 @@ class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
                     ? WalletBrand.apple
                     : WalletBrand.google,
                 loading: _busy,
-                onPressed: _accepted && !_busy
-                    ? () => _provision(data.virtualCard)
-                    : null,
+                onPressed:
+                    _accepted && !_busy ? () => _provision(data.card) : null,
               ),
             ],
           ),
@@ -72,7 +71,7 @@ class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
     );
   }
 
-  Future<void> _provision(VirtualCard card) async {
+  Future<void> _provision(IssuedCard card) async {
     setState(() {
       _busy = true;
       _error = null;
