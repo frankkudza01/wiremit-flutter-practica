@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wm_ui/wm_ui.dart';
+import 'package:wiremit_app/core/theme/theme.dart';
+import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/features/verification/document_upload_screen.dart';
 import 'package:wiremit_app/features/verification/liveness_screen.dart';
 import 'package:wiremit_app/providers.dart';
@@ -18,6 +20,7 @@ class VerificationHubScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
         data: (s) => WmScreen(
+          padding: const EdgeInsets.all(AppTokens.screenPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -27,7 +30,7 @@ class VerificationHubScreen extends ConsumerWidget {
                     : 'Complete both steps to unlock full wallet features.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: WmTokens.space24),
+              const SizedBox(height: AppTokens.space24),
               _StepTile(
                 title: 'Photo ID',
                 subtitle: s.documentUploaded
@@ -38,7 +41,7 @@ class VerificationHubScreen extends ConsumerWidget {
                     ? null
                     : () => _open(context, const DocumentUploadScreen()),
               ),
-              const SizedBox(height: WmTokens.space12),
+              const SizedBox(height: AppTokens.space12),
               _StepTile(
                 title: 'Liveness',
                 subtitle: s.livenessPassed ? 'Check passed' : 'Short guided face scan',
@@ -77,17 +80,18 @@ class _StepTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     final icon = done
-        ? const Icon(Icons.check_circle, color: WmTokens.success)
-        : Icon(Icons.radio_button_unchecked, color: WmTokens.textSecondary.withValues(alpha: 0.6));
+        ? Icon(Icons.check_circle, color: colors.success)
+        : Icon(Icons.radio_button_unchecked, color: colors.textSecondary);
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: Material(
-        color: WmTokens.surface,
-        borderRadius: BorderRadius.circular(WmTokens.radius12),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radius12),
         child: ListTile(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(WmTokens.radius12),
+            borderRadius: BorderRadius.circular(AppTokens.radius12),
           ),
           leading: icon,
           title: Text(title, style: Theme.of(context).textTheme.titleMedium),

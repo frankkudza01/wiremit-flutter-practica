@@ -2,6 +2,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wm_ui/wm_ui.dart';
+import 'package:wiremit_app/core/theme/theme.dart';
+import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/providers.dart';
 
 class DocumentUploadScreen extends ConsumerStatefulWidget {
@@ -22,6 +24,7 @@ class _DocumentUploadScreenState extends ConsumerState<DocumentUploadScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Upload ID')),
       body: WmScreen(
+        padding: const EdgeInsets.all(AppTokens.screenPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -30,32 +33,32 @@ class _DocumentUploadScreenState extends ConsumerState<DocumentUploadScreen> {
               'flag locally for this demo.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: WmTokens.space24),
+            const SizedBox(height: AppTokens.space24),
             if (_pickedName != null)
               Container(
-                padding: const EdgeInsets.all(WmTokens.space16),
+                padding: const EdgeInsets.all(AppTokens.space16),
                 decoration: BoxDecoration(
-                  color: WmTokens.surface,
-                  borderRadius: BorderRadius.circular(WmTokens.radius12),
+                  color: context.palette.surface,
+                  borderRadius: BorderRadius.circular(AppTokens.radius12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.description_outlined, color: WmTokens.primary),
-                    const SizedBox(width: WmTokens.space12),
+                    Icon(Icons.description_outlined, color: context.palette.primary),
+                    const SizedBox(width: AppTokens.space12),
                     Expanded(child: Text(_pickedName!)),
                   ],
                 ),
               ),
             if (_error != null) ...[
-              const SizedBox(height: WmTokens.space12),
-              Text(_error!, style: const TextStyle(color: WmTokens.error)),
+              const SizedBox(height: AppTokens.space12),
+              Text(_error!, style: TextStyle(color: context.palette.error)),
             ],
             const Spacer(),
             WmSecondaryButton(
               label: 'Choose file',
               onPressed: _busy ? null : _pick,
             ),
-            const SizedBox(height: WmTokens.space12),
+            const SizedBox(height: AppTokens.space12),
             WmPrimaryButton(
               label: 'Continue',
               loading: _busy,

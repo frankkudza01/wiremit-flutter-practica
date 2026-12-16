@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wm_ui/wm_ui.dart';
+import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/data/models/dashboard_models.dart';
 import 'package:wiremit_app/features/dashboard/action_banner.dart';
 import 'package:wiremit_app/features/dashboard/balance_card.dart';
@@ -43,15 +44,16 @@ class _DashboardBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WmScreen(
+      padding: const EdgeInsets.all(AppTokens.screenPadding),
       child: ListView(
         children: [
           Text(
             'Hi, ${data.user.greetingName}',
-            style: Theme.of(context).textTheme.headlineSmall,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-          const SizedBox(height: WmTokens.space20),
+          const SizedBox(height: AppTokens.screenPadding),
           BalanceCard(balance: data.balance),
-          const SizedBox(height: WmTokens.space16),
+          const SizedBox(height: AppTokens.space16),
           if (!onboarding.identityVerified)
             ActionBanner(
               title: 'Verify your identity',
@@ -68,7 +70,7 @@ class _DashboardBody extends StatelessWidget {
               tone: BannerTone.success,
               onTap: () => _openVerification(context),
             ),
-          const SizedBox(height: WmTokens.space12),
+          const SizedBox(height: AppTokens.space12),
           if (!onboarding.walletProvisioned)
             ActionBanner(
               title: 'Add card to wallet',
@@ -76,9 +78,9 @@ class _DashboardBody extends StatelessWidget {
               actionLabel: 'Add',
               onTap: () => _openWallet(context),
             ),
-          const SizedBox(height: WmTokens.space24),
+          const SizedBox(height: AppTokens.space24),
           Text('Recent activity', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: WmTokens.space8),
+          const SizedBox(height: AppTokens.space8),
           ...data.transactions.map(
             (TransactionItem t) => TransactionTile(item: t),
           ),

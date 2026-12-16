@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:wm_ui/wm_ui.dart';
 import 'package:wiremit_app/core/money.dart';
+import 'package:wiremit_app/core/theme/theme.dart';
+import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/data/models/dashboard_models.dart';
 
 class TransactionTile extends StatelessWidget {
@@ -10,36 +11,34 @@ class TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amountColor = item.isCredit ? WmTokens.success : WmTokens.textPrimary;
+    final colors = context.palette;
+    final amountColor = item.isCredit ? colors.success : colors.textPrimary;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: WmTokens.space12),
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
       child: Row(
         children: [
           CircleAvatar(
-            radius: WmTokens.radius12,
-            backgroundColor: WmTokens.surfaceMuted,
+            radius: AppTokens.space16,
+            backgroundColor: colors.background,
             child: Icon(
               item.isCredit ? Icons.arrow_downward : Icons.arrow_upward,
-              size: WmTokens.iconSm,
-              color: WmTokens.textSecondary,
+              size: 18,
+              color: colors.textSecondary,
             ),
           ),
-          const SizedBox(width: WmTokens.space12),
+          const SizedBox(width: AppTokens.space12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.title, style: Theme.of(context).textTheme.titleMedium),
-                Text(item.subtitle, style: Theme.of(context).textTheme.bodyMedium),
+                Text(item.subtitle, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
           Text(
             formatMoney(item.amount, item.currency),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: amountColor,
-                  fontSize: 15,
-                ),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(color: amountColor),
           ),
         ],
       ),

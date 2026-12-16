@@ -7,6 +7,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wm_ui/wm_ui.dart';
 import 'package:wiremit_app/features/verification/liveness_mock.dart';
+import 'package:wiremit_app/core/theme/theme.dart';
+import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/providers.dart';
 
 class LivenessScreen extends ConsumerStatefulWidget {
@@ -71,9 +73,9 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
           children: [
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(WmTokens.space16),
+                padding: const EdgeInsets.all(AppTokens.space16),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(WmTokens.radius16),
+                  borderRadius: BorderRadius.circular(AppTokens.radius12),
                   child: _cameraReady && _camera != null
                       ? CameraPreview(_camera!)
                       : _MockPreview(progress: session.progress),
@@ -81,32 +83,32 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(WmTokens.space16),
+              padding: const EdgeInsets.all(AppTokens.space16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(session.prompt, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: WmTokens.space8),
+                  const SizedBox(height: AppTokens.space8),
                   Text(
                     _error ?? 'Follow the prompts. Detection is mocked for this build.',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  const SizedBox(height: WmTokens.space16),
+                  const SizedBox(height: AppTokens.space16),
                   LinearProgressIndicator(
                     value: session.progress,
                     minHeight: 6,
-                    borderRadius: BorderRadius.circular(WmTokens.radius8),
-                    color: WmTokens.primary,
-                    backgroundColor: WmTokens.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppTokens.radius8),
+                    color: context.palette.primary,
+                    backgroundColor: context.palette.border,
                   ),
-                  const SizedBox(height: WmTokens.space16),
+                  const SizedBox(height: AppTokens.space16),
                   WmPrimaryButton(
                     label: session.running ? 'Checking…' : 'Start check',
                     loading: session.running && session.progress >= 1,
                     onPressed: session.running ? null : () => _session!.start(),
                   ),
                   if (session.passed) ...[
-                    const SizedBox(height: WmTokens.space12),
+                    const SizedBox(height: AppTokens.space12),
                     WmPrimaryButton(
                       label: 'Finish verification',
                       onPressed: _finish,
@@ -136,7 +138,7 @@ class _MockPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: WmTokens.surfaceMuted,
+      color: context.palette.background,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -144,9 +146,9 @@ class _MockPreview extends StatelessWidget {
             Icon(
               progress >= 1 ? Icons.check_circle : Icons.face,
               size: 72,
-              color: progress >= 1 ? WmTokens.success : WmTokens.textSecondary,
+              color: progress >= 1 ? context.palette.success : context.palette.textSecondary,
             ),
-            const SizedBox(height: WmTokens.space12),
+            const SizedBox(height: AppTokens.space12),
             Text(
               progress >= 1 ? 'Liveness passed' : 'Mock camera preview',
               style: Theme.of(context).textTheme.bodyLarge,
