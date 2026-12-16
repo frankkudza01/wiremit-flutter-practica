@@ -68,6 +68,26 @@ void main() {
     session.sync();
     expect(session.view.status, LivenessStatus.failed);
   });
+
+  test('a check fails if its per-check timeout expires before hold completes',
+      () {
+    final clock = _clock();
+    final session = LivenessSession(
+      clock: clock,
+      random: Random(2),
+      hold: const Duration(seconds: 2),
+      timeout: const Duration(milliseconds: 500),
+    )..start();
+    addTearDown(session.dispose);
+
+    clock.advance(const Duration(milliseconds: 400));
+    session.sync();
+    expect(session.view.status, LivenessStatus.holding);
+
+    clock.advance(const Duration(milliseconds: 100));
+    session.sync();
+    expect(session.view.status, LivenessStatus.failed);
+  });
 }
 
 class _Clock implements Clock {
