@@ -1,88 +1,67 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/wm_ui.dart';
-import 'package:wiremit_app/core/money.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/features/dashboard/domain/dashboard.dart';
 
-class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.item});
+class ActivityRow extends StatelessWidget {
+  const ActivityRow({super.key, required this.item});
+
+  static const extent = 88.0;
 
   final Activity item;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.palette;
-    final amountColor = item.isCredit ? colors.success : colors.textPrimary;
-    final when = _dayLabel(item.occurredAt.toLocal());
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
+    final text = Theme.of(context).textTheme;
+    return SizedBox(
+      height: extent,
       child: Row(
         children: [
-          CircleAvatar(
-            radius: AppTokens.space16,
-            backgroundColor: colors.background,
-            child: Icon(
-              item.isCredit ? Icons.arrow_downward : Icons.arrow_upward,
-              size: 18,
-              color: colors.textSecondary,
-            ),
+          Icon(
+            item.isCredit ? Icons.south_west : Icons.north_east,
+            size: AppTokens.space16,
+            color: colors.textSecondary,
           ),
           const SizedBox(width: AppTokens.space12),
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.name, style: Theme.of(context).textTheme.titleMedium),
-                Text(when, style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium,
+                ),
+                Text(item.whenLabel, style: text.bodySmall),
               ],
             ),
           ),
           const SizedBox(width: AppTokens.space8),
           Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                formatMoney(item.amount, item.currency),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(color: amountColor),
-              ),
+              Text(item.amountLabel, style: text.titleMedium),
               const SizedBox(height: AppTokens.space4),
-              StatusChip(status: _status(item.status)),
+              StatusChip(status: _chip(item.status)),
             ],
           ),
         ],
       ),
     );
   }
+}
 
-  WmStatus _status(ActivityStatus status) {
-    return switch (status) {
-      ActivityStatus.pending => WmStatus.pending,
-      ActivityStatus.paid => WmStatus.paid,
-      ActivityStatus.active => WmStatus.active,
-      ActivityStatus.failed => WmStatus.failed,
-      ActivityStatus.cancelled => WmStatus.cancelled,
-    };
-  }
-
-  String _dayLabel(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${date.day} ${months[date.month - 1]}';
-  }
+WmStatus _chip(ActivityStatus status) {
+  return switch (status) {
+    ActivityStatus.pending => WmStatus.pending,
+    ActivityStatus.paid => WmStatus.paid,
+    ActivityStatus.active => WmStatus.active,
+    ActivityStatus.failed => WmStatus.failed,
+    ActivityStatus.cancelled => WmStatus.cancelled,
+  };
 }

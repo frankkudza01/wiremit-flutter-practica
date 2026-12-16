@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/debug/debug_flags.dart';
 import 'data/app_prefs.dart';
 import 'data/memory_app_prefs.dart';
 import 'features/dashboard/data/mock_dashboard_repository.dart';
@@ -23,9 +24,25 @@ final walletAdapterProvider = Provider<WalletAdapter>(
   (ref) => PlatformWalletAdapter(),
 );
 
-final dashboardProvider = FutureProvider<Dashboard>((ref) {
-  return ref.watch(dashboardRepositoryProvider).load();
-});
+class DashboardController extends AsyncNotifier<Dashboard> {
+  @override
+  Future<Dashboard> build() {
+    return ref.watch(dashboardRepositoryProvider).load();
+  }
+
+  Future<void> refresh() async {
+    if (DebugFlags.failRefresh) throw DashboardLoadException();
+    final next = await AsyncValue.guard(
+      () => ref.read(dashboardRepositoryProvider).load(),
+    );
+    if (next.hasError) throw next.error!;
+    state = next;
+  }
+}
+
+final dashboardProvider = AsyncNotifierProvider<DashboardController, Dashboard>(
+  DashboardController.new,
+);
 
 class OnboardingState {
   const OnboardingState({

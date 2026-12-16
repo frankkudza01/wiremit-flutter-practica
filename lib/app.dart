@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/core/theme/theme_mode.dart';
-import 'package:wiremit_app/features/dashboard/dashboard_screen.dart';
+import 'package:wiremit_app/features/shell/home_shell.dart';
 
 class WiremitApp extends ConsumerWidget {
   const WiremitApp({super.key});
@@ -16,7 +16,7 @@ class WiremitApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: mode,
-      home: const DashboardScreen(),
+      home: const HomeShell(),
     );
   }
 }

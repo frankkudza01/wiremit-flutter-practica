@@ -1,25 +1,19 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/wm_ui.dart';
-import 'package:wiremit_app/core/debug/debug_flags.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
-import 'package:wiremit_app/providers.dart';
 
-class ComponentGalleryScreen extends ConsumerStatefulWidget {
+class ComponentGalleryScreen extends StatefulWidget {
   const ComponentGalleryScreen({super.key});
 
   @override
-  ConsumerState<ComponentGalleryScreen> createState() =>
-      _ComponentGalleryScreenState();
+  State<ComponentGalleryScreen> createState() => _ComponentGalleryScreenState();
 }
 
-class _ComponentGalleryScreenState
-    extends ConsumerState<ComponentGalleryScreen> {
+class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
   var _dark = false;
   var _segment = 0;
   var _step = 1;
-  var _failDashboard = DebugFlags.failDashboard;
 
   @override
   Widget build(BuildContext context) {
@@ -51,16 +45,6 @@ class _ComponentGalleryScreenState
             body: ListView(
               padding: const EdgeInsets.all(AppTokens.screenPadding),
               children: [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Fail dashboard load'),
-                  value: _failDashboard,
-                  onChanged: (value) {
-                    DebugFlags.failDashboard = value;
-                    setState(() => _failDashboard = value);
-                    ref.invalidate(dashboardProvider);
-                  },
-                ),
                 const _Heading('Buttons'),
                 WmButton(label: 'Primary', onPressed: () {}),
                 const SizedBox(height: AppTokens.space8),

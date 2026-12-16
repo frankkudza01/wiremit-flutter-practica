@@ -1,3 +1,22 @@
+String formatActivityDay(DateTime date) {
+  final local = date.toLocal();
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${local.day} ${months[local.month - 1]}';
+}
+
 String formatMoney(double amount, String currency) {
   final sign = amount < 0 ? '-' : '';
   final abs = amount.abs();

@@ -1,3 +1,5 @@
+import 'package:wiremit_app/core/money.dart';
+
 enum ActivityStatus { pending, paid, active, failed, cancelled }
 
 class Customer {
@@ -46,7 +48,29 @@ class Activity {
     required this.currency,
     required this.status,
     required this.occurredAt,
+    required this.amountLabel,
+    required this.whenLabel,
   });
+
+  factory Activity.labelled({
+    required String id,
+    required String name,
+    required double amount,
+    required String currency,
+    required ActivityStatus status,
+    required DateTime occurredAt,
+  }) {
+    return Activity(
+      id: id,
+      name: name,
+      amount: amount,
+      currency: currency,
+      status: status,
+      occurredAt: occurredAt,
+      amountLabel: formatMoney(amount, currency),
+      whenLabel: formatActivityDay(occurredAt),
+    );
+  }
 
   final String id;
   final String name;
@@ -54,6 +78,8 @@ class Activity {
   final String currency;
   final ActivityStatus status;
   final DateTime occurredAt;
+  final String amountLabel;
+  final String whenLabel;
 
   bool get isCredit => amount >= 0;
 }

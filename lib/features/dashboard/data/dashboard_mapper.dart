@@ -22,7 +22,7 @@ class DashboardMapper {
       ),
       activity: [
         for (final item in dto.activity)
-          Activity(
+          Activity.labelled(
             id: item.id,
             name: item.name,
             amount: item.amount,

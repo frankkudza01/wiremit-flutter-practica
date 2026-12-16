@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/wm_ui.dart';
-import 'package:wiremit_app/core/money.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
-import 'package:wiremit_app/features/dashboard/domain/dashboard.dart';
 
 class BalanceCard extends StatelessWidget {
-  const BalanceCard({super.key, required this.balance});
+  const BalanceCard({
+    super.key,
+    required this.label,
+    required this.hidden,
+    required this.onToggle,
+  });
 
-  final Money balance;
+  final String label;
+  final bool hidden;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -24,11 +29,28 @@ class BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Available balance',
-              style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: AppTokens.space8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Available balance',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+              IconButton(
+                tooltip: hidden ? 'Show balance' : 'Hide balance',
+                onPressed: onToggle,
+                icon: Icon(
+                  hidden
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+              ),
+            ],
+          ),
           AmountText(
-            text: formatMoney(balance.amount, balance.currency),
+            text: label,
+            masked: hidden,
             style: Theme.of(context).textTheme.displayLarge,
           ),
         ],
