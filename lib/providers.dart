@@ -1,0 +1,83 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'data/app_prefs.dart';
+import 'data/memory_app_prefs.dart';
+import 'data/dashboard_repository.dart';
+import 'data/models/dashboard_models.dart';
+import 'wallet/wallet_adapter.dart';
+
+final dashboardRepositoryProvider = Provider<DashboardRepository>(
+  (ref) => AssetDashboardRepository(),
+);
+
+final appPrefsProvider = Provider<AppPrefs>((ref) {
+  if (kIsWeb || Platform.isLinux) return MemoryAppPrefs();
+  return SecureAppPrefs();
+});
+
+final walletAdapterProvider = Provider<WalletAdapter>(
+  (ref) => PlatformWalletAdapter(),
+);
+
+final dashboardProvider = FutureProvider<DashboardData>((ref) {
+  return ref.watch(dashboardRepositoryProvider).loadDashboard();
+});
+
+class OnboardingState {
+  const OnboardingState({
+    required this.walletProvisioned,
+    required this.documentUploaded,
+    required this.livenessPassed,
+    this.documentName,
+  });
+
+  final bool walletProvisioned;
+  final bool documentUploaded;
+  final bool livenessPassed;
+  final String? documentName;
+
+  bool get identityVerified => documentUploaded && livenessPassed;
+}
+
+class OnboardingNotifier extends AsyncNotifier<OnboardingState> {
+  @override
+  Future<OnboardingState> build() => _load();
+
+  Future<OnboardingState> _load() async {
+    final prefs = ref.read(appPrefsProvider);
+    return OnboardingState(
+      walletProvisioned: await prefs.isWalletProvisioned(),
+      documentUploaded: await prefs.isDocumentUploaded(),
+      livenessPassed: await prefs.isLivenessPassed(),
+      documentName: await prefs.documentFileName(),
+    );
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = AsyncData(await _load());
+  }
+
+  Future<void> markWalletProvisioned() async {
+    await ref.read(appPrefsProvider).setWalletProvisioned(true);
+    await refresh();
+  }
+
+  Future<void> markDocumentUploaded(String fileName) async {
+    await ref.read(appPrefsProvider).setDocumentUploaded(true, fileName: fileName);
+    await refresh();
+  }
+
+  Future<void> markLivenessPassed() async {
+    await ref.read(appPrefsProvider).setLivenessPassed(true);
+    await refresh();
+  }
+}
+
+final onboardingProvider =
+    AsyncNotifierProvider<OnboardingNotifier, OnboardingState>(
+  OnboardingNotifier.new,
+);

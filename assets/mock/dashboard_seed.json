@@ -1,0 +1,46 @@
+{
+  "user": {
+    "firstName": "Tariro",
+    "lastName": "Moyo"
+  },
+  "balance": {
+    "currency": "USD",
+    "amount": 1248.5
+  },
+  "virtualCard": {
+    "lastFour": "4829",
+    "expiryMonth": 12,
+    "expiryYear": 2028,
+    "holderName": "TARIRO MOYO"
+  },
+  "transactions": [
+    {
+      "id": "tx-1",
+      "title": "Send to Panashe",
+      "subtitle": "Today · Completed",
+      "amount": -120.0,
+      "currency": "USD"
+    },
+    {
+      "id": "tx-2",
+      "title": "Received from Chipo",
+      "subtitle": "Yesterday · Completed",
+      "amount": 250.0,
+      "currency": "USD"
+    },
+    {
+      "id": "tx-3",
+      "title": "Wallet top-up",
+      "subtitle": "Mon 12 Dec",
+      "amount": 500.0,
+      "currency": "USD"
+    },
+    {
+      "id": "tx-4",
+      "title": "Send to Tendai",
+      "subtitle": "Sun 11 Dec",
+      "amount": -80.5,
+      "currency": "USD"
+    }
+  ]
+}

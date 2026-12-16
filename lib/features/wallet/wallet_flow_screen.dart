@@ -1,0 +1,123 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:wm_ui/wm_ui.dart';
+import 'package:wiremit_app/data/models/dashboard_models.dart';
+import 'package:wiremit_app/features/wallet/virtual_card_preview.dart';
+import 'package:wiremit_app/providers.dart';
+
+class WalletFlowScreen extends ConsumerStatefulWidget {
+  const WalletFlowScreen({super.key});
+
+  @override
+  ConsumerState<WalletFlowScreen> createState() => _WalletFlowScreenState();
+}
+
+class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
+  var _accepted = false;
+  var _busy = false;
+  String? _error;
+
+  @override
+  Widget build(BuildContext context) {
+    final dash = ref.watch(dashboardProvider);
+    final wallet = ref.watch(walletAdapterProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text('Add to ${wallet.walletLabel}')),
+      body: dash.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('$e')),
+        data: (data) => WmScreen(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              VirtualCardPreview(card: data.virtualCard),
+              const SizedBox(height: WmTokens.space24),
+              Text(
+                'Your virtual card will appear in ${wallet.walletLabel}. '
+                'Use device security to confirm.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: WmTokens.space16),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _accepted,
+                activeColor: WmTokens.primary,
+                onChanged: (v) => setState(() => _accepted = v ?? false),
+                title: const Text('I agree to the card terms'),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: WmTokens.space8),
+                Text(_error!, style: const TextStyle(color: WmTokens.error)),
+              ],
+              const Spacer(),
+              WmPrimaryButton(
+                label: 'Add to ${wallet.walletLabel}',
+                loading: _busy,
+                onPressed: _accepted && !_busy ? () => _provision(data.virtualCard) : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _provision(VirtualCard card) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    final auth = LocalAuthentication();
+  final canCheck = await auth.canCheckBiometrics || await auth.isDeviceSupported();
+    if (canCheck) {
+      final ok = await auth.authenticate(
+        localizedReason: 'Confirm adding your Wiremit card',
+        options: const AuthenticationOptions(biometricOnly: false),
+      );
+      if (!ok) {
+        if (mounted) {
+          setState(() {
+            _busy = false;
+            _error = 'Authentication was cancelled.';
+          });
+        }
+        return;
+      }
+    }
+
+    final adapter = ref.read(walletAdapterProvider);
+    final result = await adapter.provision(card);
+    if (!mounted) return;
+
+    if (!result.success) {
+      setState(() {
+        _busy = false;
+        _error = result.message ?? 'Could not add card.';
+      });
+      return;
+    }
+
+    await ref.read(onboardingProvider.notifier).markWalletProvisioned();
+    if (!mounted) return;
+
+    setState(() => _busy = false);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Card added'),
+        content: Text(result.message ?? 'Done.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+}

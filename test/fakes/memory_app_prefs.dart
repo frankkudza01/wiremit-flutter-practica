@@ -1,0 +1,1 @@
+export 'package:wiremit_app/data/memory_app_prefs.dart';
