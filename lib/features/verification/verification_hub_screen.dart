@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wm_ui/wm_ui.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
-import 'package:wiremit_app/features/verification/document_upload_screen.dart';
-import 'package:wiremit_app/features/verification/liveness_screen.dart';
+import 'package:wiremit_app/features/verification/identity_routes.dart';
 import 'package:wiremit_app/providers.dart';
 
 class VerificationHubScreen extends ConsumerWidget {
@@ -24,6 +23,14 @@ class VerificationHubScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              StepIndicator(
+                count: 2,
+                index: identityStepIndex(
+                  documentUploaded: s.documentUploaded,
+                  livenessPassed: s.livenessPassed,
+                ),
+              ),
+              const SizedBox(height: AppTokens.space16),
               Text(
                 s.identityVerified
                     ? 'You are verified for this session.'
@@ -39,17 +46,19 @@ class VerificationHubScreen extends ConsumerWidget {
                 done: s.documentUploaded,
                 onTap: s.documentUploaded
                     ? null
-                    : () => _open(context, const DocumentUploadScreen()),
+                    : () => _open(context, IdentityRoutes.document),
               ),
               const SizedBox(height: AppTokens.space12),
               _StepTile(
                 title: 'Liveness',
-                subtitle: s.livenessPassed ? 'Check passed' : 'Short guided face scan',
+                subtitle: s.livenessPassed
+                    ? 'Check passed'
+                    : 'Short guided face scan',
                 done: s.livenessPassed,
                 enabled: s.documentUploaded,
                 onTap: s.livenessPassed
                     ? null
-                    : () => _open(context, const LivenessScreen()),
+                    : () => _open(context, IdentityRoutes.liveness),
               ),
             ],
           ),
@@ -58,8 +67,8 @@ class VerificationHubScreen extends ConsumerWidget {
     );
   }
 
-  void _open(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  void _open(BuildContext context, String route) {
+    Navigator.of(context).pushNamed(route);
   }
 }
 

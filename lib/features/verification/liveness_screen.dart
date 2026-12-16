@@ -1,126 +1,183 @@
-import 'dart:io';
+import 'dart:async';
 
 import 'package:camera/camera.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/wm_ui.dart';
-import 'package:wiremit_app/features/verification/liveness_mock.dart';
+import 'package:wiremit_app/core/debug/debug_flags.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
+import 'package:wiremit_app/features/verification/camera_access.dart';
+import 'package:wiremit_app/features/verification/identity_routes.dart';
+import 'package:wiremit_app/features/verification/liveness_ring.dart';
+import 'package:wiremit_app/features/verification/liveness_session.dart';
 import 'package:wiremit_app/providers.dart';
 
 class LivenessScreen extends ConsumerStatefulWidget {
-  const LivenessScreen({super.key});
+  const LivenessScreen({
+    super.key,
+    this.access = const PluginCameraAccess(),
+    this.cameras = availableCameras,
+    this.session,
+  });
+
+  final CameraAccess access;
+  final Future<List<CameraDescription>> Function() cameras;
+  final LivenessSession? session;
 
   @override
   ConsumerState<LivenessScreen> createState() => _LivenessScreenState();
 }
 
 class _LivenessScreenState extends ConsumerState<LivenessScreen> {
+  late LivenessSession _session;
+  late LivenessView _view;
+  Timer? _timer;
   CameraController? _camera;
-  LivenessSession? _session;
-  var _cameraReady = false;
-  String? _error;
+  var _cameraNote = 'Allow the camera to see yourself in the oval.';
+  var _canAskCamera = true;
+  var _failureShown = false;
+  String? _announced;
 
   @override
   void initState() {
     super.initState();
-    _session = LivenessSession(onTick: () => setState(() {}));
-    _initCamera();
-  }
-
-  Future<void> _initCamera() async {
-    try {
-      if (!kIsWeb && Platform.isAndroid) {
-        await Permission.camera.request();
-      }
-      final cameras = await availableCameras();
-      final front = cameras.where((c) => c.lensDirection == CameraLensDirection.front);
-      final picked = front.isNotEmpty ? front.first : cameras.first;
-      final controller = CameraController(
-        picked,
-        ResolutionPreset.medium,
-        enableAudio: false,
-      );
-      await controller.initialize();
-      if (!mounted) return;
-      setState(() {
-        _camera = controller;
-        _cameraReady = true;
-      });
-    } catch (e) {
-      if (mounted) setState(() => _error = 'Camera unavailable — using mock preview.');
-    }
+    _session = widget.session ?? LivenessSession(fail: DebugFlags.failLiveness);
+    _session.start();
+    _view = _session.view;
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _announce(_view.prompt);
+      _openCameraIfGranted();
+    });
   }
 
   @override
   void dispose() {
-    _session?.dispose();
+    _timer?.cancel();
+    _session.dispose();
     _camera?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final session = _session!;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final progress = reduce ? _view.stepProgress : _view.progress;
+    final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Liveness check')),
-      body: WmScreen(
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTokens.space16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppTokens.radius12),
-                  child: _cameraReady && _camera != null
-                      ? CameraPreview(_camera!)
-                      : _MockPreview(progress: session.progress),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppTokens.screenPadding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const StepIndicator(count: 2, index: 1),
+              const SizedBox(height: AppTokens.space12),
+              Expanded(
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: ProgressRing(
+                      value: progress,
+                      child: ClipOval(
+                        child: ColoredBox(
+                          color: context.palette.background,
+                          child: _camera == null
+                              ? _CameraNote(message: _cameraNote)
+                              : CameraPreview(_camera!),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppTokens.space16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              const SizedBox(height: AppTokens.space12),
+              Semantics(
+                liveRegion: true,
+                child: Text(_view.prompt, style: text.titleLarge),
+              ),
+              const SizedBox(height: AppTokens.space12),
+              Wrap(
+                spacing: AppTokens.space8,
+                runSpacing: AppTokens.space8,
                 children: [
-                  Text(session.prompt, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: AppTokens.space8),
-                  Text(
-                    _error ?? 'Follow the prompts. Detection is mocked for this build.',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: AppTokens.space16),
-                  LinearProgressIndicator(
-                    value: session.progress,
-                    minHeight: 6,
-                    borderRadius: BorderRadius.circular(AppTokens.radius8),
-                    color: context.palette.primary,
-                    backgroundColor: context.palette.border,
-                  ),
-                  const SizedBox(height: AppTokens.space16),
-                  WmPrimaryButton(
-                    label: session.running ? 'Checking…' : 'Start check',
-                    loading: session.running && session.progress >= 1,
-                    onPressed: session.running ? null : () => _session!.start(),
-                  ),
-                  if (session.passed) ...[
-                    const SizedBox(height: AppTokens.space12),
-                    WmPrimaryButton(
-                      label: 'Finish verification',
-                      onPressed: _finish,
+                  for (final check in _view.order)
+                    _CheckChip(
+                      label: chipLabel(check),
+                      done: _view.passed.contains(check),
+                      active: _view.current == check,
                     ),
-                  ],
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: AppTokens.space16),
+              if (_view.status == LivenessStatus.passed)
+                WmPrimaryButton(
+                  label: 'Finish verification',
+                  onPressed: _finish,
+                )
+              else if (_view.status == LivenessStatus.failed)
+                WmPrimaryButton(label: 'Try again', onPressed: _restart)
+              else if (_canAskCamera && _camera == null)
+                WmSecondaryButton(
+                  label: 'Allow camera',
+                  onPressed: _allowCamera,
+                ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void _tick() {
+    final previous = _view;
+    _session.sync();
+    final next = _session.view;
+    if (!mounted || identical(previous, next)) return;
+    _apply(previous, next);
+  }
+
+  void _apply(LivenessView previous, LivenessView next) {
+    setState(() => _view = next);
+    if (next.prompt != previous.prompt) _announce(next.prompt);
+    if (next.passed.length > previous.passed.length) {
+      HapticFeedback.selectionClick();
+    }
+    if (next.status == LivenessStatus.passed &&
+        previous.status != LivenessStatus.passed) {
+      HapticFeedback.mediumImpact();
+    }
+    if (next.status == LivenessStatus.failed && !_failureShown) {
+      _failureShown = true;
+      Navigator.of(context).pushNamed(IdentityRoutes.failed).then((retry) {
+        if (!mounted) return;
+        _failureShown = false;
+        if (retry == true) _restart();
+      });
+    }
+  }
+
+  void _announce(String message) {
+    if (_announced == message) return;
+    _announced = message;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      message,
+      Directionality.of(context),
+    );
+  }
+
+  void _restart() {
+    _session.dispose();
+    _session = LivenessSession(fail: DebugFlags.failLiveness);
+    _session.start();
+    _announced = null;
+    setState(() => _view = _session.view);
+    _announce(_view.prompt);
   }
 
   Future<void> _finish() async {
@@ -128,32 +185,119 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
     if (!mounted) return;
     Navigator.of(context).pop();
   }
+
+  Future<void> _openCameraIfGranted() async {
+    try {
+      if (await widget.access.current() != CameraGrant.granted) return;
+      await _startCamera();
+    } catch (_) {
+      if (mounted) {
+        setState(
+            () => _cameraNote = 'Camera unavailable. You can still continue.');
+      }
+    }
+  }
+
+  Future<void> _allowCamera() async {
+    try {
+      final current = await widget.access.current();
+      final grant = current == CameraGrant.granted
+          ? current
+          : await widget.access.request();
+      if (!mounted) return;
+      if (grant == CameraGrant.permanent) {
+        setState(() {
+          _canAskCamera = false;
+          _cameraNote = 'Camera access is turned off. You can still continue.';
+        });
+        await widget.access.openSettings();
+        return;
+      }
+      if (grant != CameraGrant.granted) {
+        setState(() {
+          _cameraNote = 'Camera access was denied. You can still continue.';
+        });
+        return;
+      }
+      await _startCamera();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _canAskCamera = false;
+        _cameraNote = 'Camera unavailable. You can still continue.';
+      });
+    }
+  }
+
+  Future<void> _startCamera() async {
+    final controller = await openCamera(list: widget.cameras, front: true);
+    if (!mounted) {
+      await controller?.dispose();
+      return;
+    }
+    if (controller == null) {
+      setState(() {
+        _canAskCamera = false;
+        _cameraNote = 'No front camera on this device. You can still continue.';
+      });
+      return;
+    }
+    final previous = _camera;
+    setState(() => _camera = controller);
+    await previous?.dispose();
+  }
 }
 
-class _MockPreview extends StatelessWidget {
-  const _MockPreview({required this.progress});
+class _CheckChip extends StatelessWidget {
+  const _CheckChip({
+    required this.label,
+    required this.done,
+    required this.active,
+  });
 
-  final double progress;
+  final String label;
+  final bool done;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.palette.background,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              progress >= 1 ? Icons.check_circle : Icons.face,
-              size: 72,
-              color: progress >= 1 ? context.palette.success : context.palette.textSecondary,
-            ),
-            const SizedBox(height: AppTokens.space12),
-            Text(
-              progress >= 1 ? 'Liveness passed' : 'Mock camera preview',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ],
+    final colors = context.palette;
+    final ink = done
+        ? colors.success
+        : active
+            ? colors.primary
+            : colors.textSecondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space12,
+        vertical: AppTokens.space8,
+      ),
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: ink),
+      ),
+    );
+  }
+}
+
+class _CameraNote extends StatelessWidget {
+  const _CameraNote({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.space16),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
       ),
     );
