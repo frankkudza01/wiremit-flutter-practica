@@ -9,7 +9,9 @@ import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/providers.dart';
 
 class WalletFlowScreen extends ConsumerStatefulWidget {
-  const WalletFlowScreen({super.key});
+  const WalletFlowScreen({super.key, this.confirmDevice});
+
+  final Future<bool> Function()? confirmDevice;
 
   @override
   ConsumerState<WalletFlowScreen> createState() => _WalletFlowScreenState();
@@ -88,23 +90,17 @@ class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
       _error = null;
     });
 
-    final auth = LocalAuthentication();
-    final canCheck =
-        await auth.canCheckBiometrics || await auth.isDeviceSupported();
-    if (canCheck) {
-      final ok = await auth.authenticate(
-        localizedReason: 'Confirm adding your Wiremit card',
-        options: const AuthenticationOptions(biometricOnly: false),
-      );
-      if (!ok) {
-        if (mounted) {
-          setState(() {
-            _busy = false;
-            _error = 'Authentication was cancelled.';
-          });
-        }
-        return;
+    final ok = widget.confirmDevice != null
+        ? await widget.confirmDevice!()
+        : await _confirmWithBiometrics();
+    if (!ok) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = 'Authentication was cancelled.';
+        });
       }
+      return;
     }
 
     final adapter = ref.read(walletAdapterProvider);
@@ -137,5 +133,16 @@ class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
       ),
     );
     if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<bool> _confirmWithBiometrics() async {
+    final auth = LocalAuthentication();
+    final canCheck =
+        await auth.canCheckBiometrics || await auth.isDeviceSupported();
+    if (!canCheck) return true;
+    return auth.authenticate(
+      localizedReason: 'Confirm adding your Wiremit card',
+      options: const AuthenticationOptions(biometricOnly: false),
+    );
   }
 }
