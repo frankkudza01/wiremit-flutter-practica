@@ -50,16 +50,19 @@ class _CodeInputState extends State<CodeInput> {
     return Semantics(
       label: widget.semanticsLabel,
       textField: true,
-      child: SizedBox(
-        height: colors.touchTarget,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: colors.touchTarget),
         child: Stack(
+          alignment: Alignment.center,
           children: [
             Row(
               children: [
                 for (var i = 0; i < widget.length; i++)
                   Expanded(
                     child: Container(
+                      constraints: BoxConstraints(minHeight: colors.touchTarget),
                       margin: EdgeInsets.symmetric(horizontal: colors.gap),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(colors.radius8),
@@ -69,9 +72,12 @@ class _CodeInputState extends State<CodeInput> {
                               : colors.border,
                         ),
                       ),
-                      child: Text(
-                        i < text.length ? text[i] : '',
-                        style: Theme.of(context).textTheme.titleLarge,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          i < text.length ? text[i] : '',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                       ),
                     ),
                   ),

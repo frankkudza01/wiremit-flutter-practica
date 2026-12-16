@@ -153,7 +153,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('passport.pdf'), findsOneWidget);
 
-    await tester.tap(find.text('Continue'));
+    final continueButton = find.text('Continue');
+    await tester.ensureVisible(continueButton);
+    await tester.tap(continueButton);
     await tester.pumpAndSettle();
     expect(find.text('Liveness check'), findsOneWidget);
 

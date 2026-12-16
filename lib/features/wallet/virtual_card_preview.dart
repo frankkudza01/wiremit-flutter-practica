@@ -12,8 +12,12 @@ class VirtualCardPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.palette;
     final onCard = Theme.of(context).colorScheme.onPrimary;
-    return AspectRatio(
-      aspectRatio: 1.586,
+    return Semantics(
+      label: 'Wiremit virtual card ending in ${card.lastFour}, '
+          'cardholder ${card.holderName}, expires ${card.expiryLabel}',
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 190),
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTokens.radius12),
@@ -27,6 +31,7 @@ class VirtualCardPreview extends StatelessWidget {
           padding: const EdgeInsets.all(AppTokens.screenPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Wiremit',
@@ -35,25 +40,32 @@ class VirtualCardPreview extends StatelessWidget {
                     .titleMedium
                     ?.copyWith(color: onCard),
               ),
-              const Spacer(),
-              Text(
-                '•••• •••• •••• ${card.lastFour}',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: onCard,
-                      letterSpacing: 1.2,
-                    ),
+              const SizedBox(height: AppTokens.space24),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '•••• •••• •••• ${card.lastFour}',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: onCard,
+                        letterSpacing: 1.2,
+                      ),
+                ),
               ),
               const SizedBox(height: AppTokens.space12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    card.holderName,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(color: onCard),
+                  Expanded(
+                    child: Text(
+                      card.holderName,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.copyWith(color: onCard),
+                    ),
                   ),
+                  const SizedBox(width: AppTokens.space8),
                   Text(
                     card.expiryLabel,
                     style: Theme.of(context)
@@ -66,6 +78,8 @@ class VirtualCardPreview extends StatelessWidget {
             ],
           ),
         ),
+      ),
+      ),
       ),
     );
   }

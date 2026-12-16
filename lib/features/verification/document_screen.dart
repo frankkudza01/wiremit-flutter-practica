@@ -81,31 +81,32 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
       child: Scaffold(
         appBar: AppBar(title: const Text('Photo ID')),
         body: SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppTokens.screenPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const StepIndicator(count: 3, index: 0),
-              const SizedBox(height: AppTokens.space12),
-              SegmentedControl(
-                segments: const ['Passport', 'National ID', 'Licence'],
-                index: _kind.index,
-                onChanged: (index) =>
-                    setState(() => _kind = DocumentKind.values[index]),
-              ),
-              const SizedBox(height: AppTokens.space12),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppTokens.radius12),
-                  child: CameraFrame(
-                    label: _tip,
-                    child: _phase == _Preview.live && _camera != null
-                        ? CameraPreview(_camera!)
-                        : _PreviewNote(message: _note),
+                const SizedBox(height: AppTokens.space12),
+                SegmentedControl(
+                  segments: const ['Passport', 'National ID', 'Licence'],
+                  index: _kind.index,
+                  onChanged: (index) =>
+                      setState(() => _kind = DocumentKind.values[index]),
+                ),
+                const SizedBox(height: AppTokens.space12),
+                SizedBox(
+                  height: 220,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppTokens.radius12),
+                    child: CameraFrame(
+                      label: _tip,
+                      child: _phase == _Preview.live && _camera != null
+                          ? CameraPreview(_camera!)
+                          : _PreviewNote(message: _note),
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: AppTokens.space12),
               Text(_tip, style: text.bodyMedium),
               if (_error != null) ...[

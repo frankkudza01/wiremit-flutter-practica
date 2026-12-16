@@ -70,17 +70,19 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Liveness check')),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppTokens.screenPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const StepIndicator(count: 3, index: 1),
               const SizedBox(height: AppTokens.space12),
-              Expanded(
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: 1,
+              Center(
+                child: Semantics(
+                  label: 'Liveness progress ${(progress * 100).round()} percent',
+                  child: SizedBox(
+                    width: 220,
+                    height: 220,
                     child: ProgressRing(
                       value: progress,
                       child: ClipOval(
@@ -267,18 +269,28 @@ class _CheckChip extends StatelessWidget {
         : active
             ? colors.primary
             : colors.textSecondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.space12,
-        vertical: AppTokens.space8,
-      ),
-      decoration: BoxDecoration(
-        color: ink.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: ink),
+    final stateLabel = done
+        ? 'completed'
+        : active
+            ? 'in progress'
+            : 'pending';
+    return Semantics(
+      label: '$label, $stateLabel',
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space12,
+          vertical: AppTokens.space8,
+        ),
+        decoration: BoxDecoration(
+          color: ink.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        ),
+        child: ExcludeSemantics(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: ink),
+          ),
+        ),
       ),
     );
   }

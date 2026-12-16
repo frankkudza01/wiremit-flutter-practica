@@ -15,9 +15,13 @@ class TransactionTile extends StatelessWidget {
     final colors = context.palette;
     final amountColor = item.isCredit ? colors.success : colors.textPrimary;
     final when = _dayLabel(item.occurredAt.toLocal());
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
-      child: Row(
+    return Semantics(
+      label: '${item.name}, ${formatMoney(item.amount, item.currency)}, '
+          '${item.status.name}, $when',
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
+          child: Row(
         children: [
           CircleAvatar(
             radius: AppTokens.space16,
@@ -39,21 +43,29 @@ class TransactionTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppTokens.space8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                formatMoney(item.amount, item.currency),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(color: amountColor),
-              ),
-              const SizedBox(height: AppTokens.space4),
-              StatusChip(status: _status(item.status)),
-            ],
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    formatMoney(item.amount, item.currency),
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(color: amountColor),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.space4),
+                StatusChip(status: _status(item.status)),
+              ],
+            ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

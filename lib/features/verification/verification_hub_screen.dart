@@ -19,9 +19,10 @@ class VerificationHubScreen extends ConsumerWidget {
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
-        data: (s) => WmScreen(
-          padding: const EdgeInsets.all(AppTokens.screenPadding),
-          child: Column(
+        data: (s) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppTokens.screenPadding),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               StepIndicator(
@@ -81,6 +82,7 @@ class VerificationHubScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

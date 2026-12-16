@@ -30,11 +30,15 @@ class SegmentedControl extends StatelessWidget {
                 button: true,
                 selected: i == index,
                 label: segments[i],
-                child: SizedBox(
-                  height: colors.touchTarget,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: colors.touchTarget),
                   child: TextButton(
                     onPressed: () => onChanged(i),
                     style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 8,
+                      ),
                       foregroundColor: i == index
                           ? colors.onPrimary
                           : colors.textPrimary,
@@ -43,7 +47,10 @@ class SegmentedControl extends StatelessWidget {
                           : Colors.transparent,
                       shape: const StadiumBorder(),
                     ),
-                    child: Text(segments[i]),
+                    child: Text(
+                      segments[i],
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ),

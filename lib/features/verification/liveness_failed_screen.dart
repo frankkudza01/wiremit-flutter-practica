@@ -11,7 +11,7 @@ class LivenessFailedScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Liveness failed')),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppTokens.screenPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -27,7 +27,7 @@ class LivenessFailedScreen extends StatelessWidget {
                 'check keeps failing, and hold each pose until it counts.',
                 style: text.bodyMedium,
               ),
-              const Spacer(),
+              const SizedBox(height: AppTokens.space32),
               WmPrimaryButton(
                 label: 'Try again',
                 onPressed: () => Navigator.of(context).pop(true),
