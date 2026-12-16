@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:wm_ui/src/widgets/wm_button.dart';
 
 class WmSecondaryButton extends StatelessWidget {
   const WmSecondaryButton({
@@ -14,9 +15,10 @@ class WmSecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      child: OutlinedButton(
+      child: WmButton(
+        label: label,
         onPressed: onPressed,
-        child: Text(label),
+        kind: WmButtonKind.secondary,
       ),
     );
   }

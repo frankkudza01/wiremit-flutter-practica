@@ -56,10 +56,14 @@ class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
                 Text(_error!, style: TextStyle(color: context.palette.error)),
               ],
               const Spacer(),
-              WmPrimaryButton(
-                label: 'Add to ${wallet.walletLabel}',
+              WalletButton(
+                brand: wallet.walletLabel.contains('Apple')
+                    ? WalletBrand.apple
+                    : WalletBrand.google,
                 loading: _busy,
-                onPressed: _accepted && !_busy ? () => _provision(data.virtualCard) : null,
+                onPressed: _accepted && !_busy
+                    ? () => _provision(data.virtualCard)
+                    : null,
               ),
             ],
           ),
@@ -75,7 +79,8 @@ class _WalletFlowScreenState extends ConsumerState<WalletFlowScreen> {
     });
 
     final auth = LocalAuthentication();
-  final canCheck = await auth.canCheckBiometrics || await auth.isDeviceSupported();
+    final canCheck =
+        await auth.canCheckBiometrics || await auth.isDeviceSupported();
     if (canCheck) {
       final ok = await auth.authenticate(
         localizedReason: 'Confirm adding your Wiremit card',

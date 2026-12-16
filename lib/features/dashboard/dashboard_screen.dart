@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wm_ui/wm_ui.dart';
+import 'package:wiremit_app/core/theme/theme_mode.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/data/models/dashboard_models.dart';
 import 'package:wiremit_app/features/dashboard/action_banner.dart';
@@ -19,7 +20,10 @@ class DashboardScreen extends ConsumerWidget {
     final onboarding = ref.watch(onboardingProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Wiremit')),
+      appBar: AppBar(
+        title: const Text('Wiremit'),
+        actions: const [_ThemeMenu()],
+      ),
       body: dash.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Could not load dashboard\n$e')),
@@ -31,6 +35,25 @@ class DashboardScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _ThemeMenu extends ConsumerWidget {
+  const _ThemeMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
+    return PopupMenuButton<ThemeMode>(
+      tooltip: 'Theme',
+      initialValue: mode,
+      onSelected: (next) => ref.read(themeModeProvider.notifier).setMode(next),
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: ThemeMode.system, child: Text('System')),
+        PopupMenuItem(value: ThemeMode.light, child: Text('Light')),
+        PopupMenuItem(value: ThemeMode.dark, child: Text('Dark')),
+      ],
     );
   }
 }
@@ -79,7 +102,8 @@ class _DashboardBody extends StatelessWidget {
               onTap: () => _openWallet(context),
             ),
           const SizedBox(height: AppTokens.space24),
-          Text('Recent activity', style: Theme.of(context).textTheme.titleMedium),
+          Text('Recent activity',
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppTokens.space8),
           ...data.transactions.map(
             (TransactionItem t) => TransactionTile(item: t),
