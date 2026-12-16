@@ -7,6 +7,8 @@ import 'package:wiremit_app/features/verification/document_screen.dart';
 import 'package:wiremit_app/features/verification/identity_routes.dart';
 import 'package:wiremit_app/features/verification/liveness_failed_screen.dart';
 import 'package:wiremit_app/features/verification/liveness_screen.dart';
+import 'package:wiremit_app/features/verification/review_screen.dart';
+import 'package:wiremit_app/features/verification/submitted_screen.dart';
 
 class WiremitApp extends ConsumerWidget {
   const WiremitApp({super.key});
@@ -25,6 +27,8 @@ class WiremitApp extends ConsumerWidget {
         IdentityRoutes.document: (_) => const DocumentScreen(),
         IdentityRoutes.liveness: (_) => const LivenessScreen(),
         IdentityRoutes.failed: (_) => const LivenessFailedScreen(),
+        IdentityRoutes.review: (_) => const ReviewScreen(),
+        IdentityRoutes.submitted: (_) => const SubmittedScreen(),
       },
     );
   }

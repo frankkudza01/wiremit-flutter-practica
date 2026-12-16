@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:camera/camera.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,20 +15,26 @@ import 'package:wiremit_app/providers.dart';
 enum DocumentKind { passport, nationalId, licence }
 
 class CapturedDocument {
-  const CapturedDocument({required this.name, required this.bytes});
+  const CapturedDocument({
+    required this.name,
+    required this.bytes,
+    this.data,
+  });
 
   final String name;
   final int bytes;
+  final Uint8List? data;
 }
 
 Future<CapturedDocument?> pickDocumentFile() async {
   final result = await FilePicker.platform.pickFiles(
     type: FileType.custom,
     allowedExtensions: documentExtensions,
+    withData: true,
   );
   if (result == null || result.files.isEmpty) return null;
   final file = result.files.single;
-  return CapturedDocument(name: file.name, bytes: file.size);
+  return CapturedDocument(name: file.name, bytes: file.size, data: file.bytes);
 }
 
 class DocumentScreen extends ConsumerStatefulWidget {
@@ -50,6 +58,7 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
   var _phase = _Preview.explain;
   var _taking = false;
   var _saving = false;
+  var _continuing = false;
   CameraController? _camera;
   CapturedDocument? _file;
   String? _error;
@@ -63,15 +72,21 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Photo ID')),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppTokens.screenPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const StepIndicator(count: 2, index: 0),
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && !_continuing) {
+          ref.read(onboardingProvider.notifier).abandonIdentity();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Photo ID')),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.screenPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const StepIndicator(count: 3, index: 0),
               const SizedBox(height: AppTokens.space12),
               SegmentedControl(
                 segments: const ['Passport', 'National ID', 'Licence'],
@@ -116,6 +131,7 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -236,9 +252,9 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
     });
     try {
       final shot = await camera.takePicture();
-      final bytes = await shot.length();
+      final raw = await shot.readAsBytes();
       if (!mounted) return;
-      _accept('id.jpg', bytes);
+      _accept('id.jpg', raw.length, data: raw);
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'Could not take the photo. Try again.');
@@ -252,14 +268,16 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
     setState(() => _error = null);
     final picked = await widget.pickFile();
     if (!mounted || picked == null) return;
-    _accept(picked.name, picked.bytes);
+    _accept(picked.name, picked.bytes, data: picked.data);
   }
 
-  void _accept(String name, int bytes) {
+  void _accept(String name, int bytes, {Uint8List? data}) {
     final issue = documentIssue(name, bytes);
     setState(() {
       _error = issue;
-      _file = issue == null ? CapturedDocument(name: name, bytes: bytes) : null;
+      _file = issue == null
+          ? CapturedDocument(name: name, bytes: bytes, data: data)
+          : null;
     });
   }
 
@@ -267,6 +285,8 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
     final file = _file;
     if (file == null) return;
     setState(() => _saving = true);
+    final payload = file.data ?? Uint8List.fromList(file.name.codeUnits);
+    await ref.read(captureStoreProvider).save('document', payload);
     final label = switch (_kind) {
       DocumentKind.passport => 'Passport',
       DocumentKind.nationalId => 'National ID',
@@ -276,6 +296,7 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
           '$label · ${file.name}',
         );
     if (!mounted) return;
+    _continuing = true;
     await Navigator.of(context).pushReplacementNamed(IdentityRoutes.liveness);
   }
 }

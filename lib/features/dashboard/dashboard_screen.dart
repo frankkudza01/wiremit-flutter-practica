@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wm_ui/wm_ui.dart';
 import 'package:wiremit_app/core/theme/theme_mode.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
+import 'package:wiremit_app/data/app_prefs.dart';
 import 'package:wiremit_app/features/dashboard/domain/dashboard.dart';
 import 'package:wiremit_app/features/debug/component_gallery_screen.dart';
 import 'package:wiremit_app/features/dashboard/action_banner.dart';
@@ -81,22 +82,29 @@ class _DashboardBody extends StatelessWidget {
               const SizedBox(height: AppTokens.screenPadding),
               BalanceCard(balance: data.balance),
               const SizedBox(height: AppTokens.space16),
-              if (!onboarding.identityVerified)
-                ActionBanner(
-                  title: 'Verify your identity',
-                  body: 'Upload an ID and complete a quick liveness check.',
-                  actionLabel: 'Start',
-                  tone: BannerTone.warning,
-                  onTap: () => _openVerification(context),
-                )
-              else
-                ActionBanner(
-                  title: 'Identity verified',
-                  body: 'You can send and receive without limits.',
-                  actionLabel: 'View',
-                  tone: BannerTone.success,
-                  onTap: () => _openVerification(context),
-                ),
+              switch (onboarding.identityStatus) {
+                IdentityStatus.notStarted => ActionBanner(
+                    title: 'Verify your identity',
+                    body: 'Not started · Upload an ID and complete liveness.',
+                    actionLabel: 'Start',
+                    tone: BannerTone.warning,
+                    onTap: () => _openVerification(context),
+                  ),
+                IdentityStatus.inReview => ActionBanner(
+                    title: 'Identity in review',
+                    body: 'In review · We are checking your details.',
+                    actionLabel: 'View',
+                    tone: BannerTone.info,
+                    onTap: () => _openVerification(context),
+                  ),
+                IdentityStatus.verified => ActionBanner(
+                    title: 'Identity verified',
+                    body: 'Verified · You can send and receive without limits.',
+                    actionLabel: 'View',
+                    tone: BannerTone.success,
+                    onTap: () => _openVerification(context),
+                  ),
+              },
               const SizedBox(height: AppTokens.space12),
               if (!onboarding.walletProvisioned)
                 ActionBanner(

@@ -33,4 +33,18 @@ class MemoryAppPrefs implements AppPrefs {
   Future<void> setLivenessPassed(bool value) async {
     _store[AppPrefs.livenessPassed] = value ? 'true' : 'false';
   }
+
+  @override
+  Future<IdentityStatus> getIdentityStatus() async {
+    final raw = _store[AppPrefs.identityStatus];
+    return IdentityStatus.values.firstWhere(
+      (s) => s.name == raw,
+      orElse: () => IdentityStatus.notStarted,
+    );
+  }
+
+  @override
+  Future<void> setIdentityStatus(IdentityStatus status) async {
+    _store[AppPrefs.identityStatus] = status.name;
+  }
 }

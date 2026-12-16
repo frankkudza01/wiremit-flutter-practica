@@ -30,7 +30,7 @@ void main() {
     );
     expect(
       identityStepIndex(documentUploaded: true, livenessPassed: true),
-      1,
+      2,
     );
   });
 }
