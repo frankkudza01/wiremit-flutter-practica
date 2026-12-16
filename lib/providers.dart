@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/app_prefs.dart';
 import 'data/memory_app_prefs.dart';
-import 'data/dashboard_repository.dart';
-import 'data/models/dashboard_models.dart';
+import 'features/dashboard/data/mock_dashboard_repository.dart';
+import 'features/dashboard/domain/dashboard.dart';
+import 'features/dashboard/domain/dashboard_repository.dart';
 import 'wallet/wallet_adapter.dart';
 
 final dashboardRepositoryProvider = Provider<DashboardRepository>(
-  (ref) => AssetDashboardRepository(),
+  (ref) => MockDashboardRepository(),
 );
 
 final appPrefsProvider = Provider<AppPrefs>((ref) {
@@ -22,8 +23,8 @@ final walletAdapterProvider = Provider<WalletAdapter>(
   (ref) => PlatformWalletAdapter(),
 );
 
-final dashboardProvider = FutureProvider<DashboardData>((ref) {
-  return ref.watch(dashboardRepositoryProvider).loadDashboard();
+final dashboardProvider = FutureProvider<Dashboard>((ref) {
+  return ref.watch(dashboardRepositoryProvider).load();
 });
 
 class OnboardingState {
@@ -67,7 +68,9 @@ class OnboardingNotifier extends AsyncNotifier<OnboardingState> {
   }
 
   Future<void> markDocumentUploaded(String fileName) async {
-    await ref.read(appPrefsProvider).setDocumentUploaded(true, fileName: fileName);
+    await ref
+        .read(appPrefsProvider)
+        .setDocumentUploaded(true, fileName: fileName);
     await refresh();
   }
 

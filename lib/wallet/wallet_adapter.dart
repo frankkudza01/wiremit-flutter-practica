@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:wiremit_app/data/models/dashboard_models.dart';
+import 'package:wiremit_app/features/dashboard/domain/dashboard.dart';
 
 class WalletProvisionResult {
   const WalletProvisionResult({
@@ -17,7 +17,7 @@ class WalletProvisionResult {
 abstract interface class WalletAdapter {
   String get walletLabel;
 
-  Future<WalletProvisionResult> provision(VirtualCard card);
+  Future<WalletProvisionResult> provision(IssuedCard card);
 }
 
 class PlatformWalletAdapter implements WalletAdapter {
@@ -29,7 +29,7 @@ class PlatformWalletAdapter implements WalletAdapter {
   }
 
   @override
-  Future<WalletProvisionResult> provision(VirtualCard card) async {
+  Future<WalletProvisionResult> provision(IssuedCard card) async {
     await Future<void>.delayed(const Duration(milliseconds: 900));
     return WalletProvisionResult(
       success: true,

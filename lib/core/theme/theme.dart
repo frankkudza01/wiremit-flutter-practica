@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:wm_ui/wm_ui.dart';
 import 'package:wiremit_app/core/theme/palette.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
 import 'package:wiremit_app/core/theme/typography.dart';
@@ -35,7 +36,9 @@ class AppTheme {
       ).copyWith(
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) return colors.border;
-          if (states.contains(WidgetState.pressed)) return colors.primaryPressed;
+          if (states.contains(WidgetState.pressed)) {
+            return colors.primaryPressed;
+          }
           return colors.primary;
         }),
       );
@@ -59,7 +62,28 @@ class AppTheme {
         surface: colors.surface,
         onSurface: colors.textPrimary,
       ),
-      extensions: [colors],
+      extensions: [
+        colors,
+        WmColors(
+          primary: colors.primary,
+          onPrimary: onPrimary,
+          primaryPressed: colors.primaryPressed,
+          background: colors.background,
+          surface: colors.surface,
+          textPrimary: colors.textPrimary,
+          textSecondary: colors.textSecondary,
+          border: colors.border,
+          success: colors.success,
+          warning: colors.warning,
+          error: colors.error,
+          touchTarget: AppTokens.touchTarget,
+          buttonHeight: AppTokens.buttonHeight,
+          radiusPill: AppTokens.radiusPill,
+          radius8: AppTokens.radius8,
+          radius12: AppTokens.radius12,
+          gap: AppTokens.space4,
+        ),
+      ],
       textTheme: TextTheme(
         displayLarge: AppTypography.display.copyWith(color: colors.textPrimary),
         titleLarge: AppTypography.title.copyWith(color: colors.textPrimary),
@@ -74,7 +98,8 @@ class AppTheme {
         foregroundColor: colors.textPrimary,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTypography.heading.copyWith(color: colors.textPrimary),
+        titleTextStyle:
+            AppTypography.heading.copyWith(color: colors.textPrimary),
       ),
       filledButtonTheme: FilledButtonThemeData(style: filledStyle()),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -97,7 +122,8 @@ class AppTheme {
         color: colors.primary,
         linearTrackColor: colors.border,
       ),
-      dividerTheme: DividerThemeData(color: colors.border, thickness: 1, space: 1),
+      dividerTheme:
+          DividerThemeData(color: colors.border, thickness: 1, space: 1),
     );
   }
 }

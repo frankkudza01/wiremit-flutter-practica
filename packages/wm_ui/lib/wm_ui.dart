@@ -1,5 +1,16 @@
 export 'src/tokens.dart';
+export 'src/wm_colors.dart';
 export 'src/wm_theme.dart';
+export 'src/widgets/amount_text.dart';
+export 'src/widgets/camera_frame.dart';
+export 'src/widgets/card_tile.dart';
+export 'src/widgets/code_input.dart';
+export 'src/widgets/list_row.dart';
+export 'src/widgets/segmented_control.dart';
+export 'src/widgets/status_chip.dart';
+export 'src/widgets/step_indicator.dart';
+export 'src/widgets/wallet_button.dart';
+export 'src/widgets/wm_button.dart';
 export 'src/widgets/wm_primary_button.dart';
 export 'src/widgets/wm_secondary_button.dart';
 export 'src/widgets/wm_screen.dart';

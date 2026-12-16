@@ -15,5 +15,6 @@ class AppTokens {
   static const radiusPill = 999.0;
 
   static const touchTarget = 48.0;
+  static const buttonHeight = 52.0;
   static const motion = Duration(milliseconds: 200);
 }
