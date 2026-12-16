@@ -18,6 +18,8 @@ import 'package:wiremit_app/features/verification/liveness_session.dart';
 import 'package:wiremit_app/features/verification/review_screen.dart';
 import 'package:wiremit_app/features/verification/submitted_screen.dart';
 import 'package:wiremit_app/features/verification/verification_hub_screen.dart';
+import 'package:wiremit_app/features/wallet/card_added_screen.dart';
+import 'package:wiremit_app/features/wallet/card_details_screen.dart';
 import 'package:wiremit_app/features/wallet/wallet_flow_screen.dart';
 import 'package:wiremit_app/providers.dart';
 
@@ -40,6 +42,11 @@ void main() {
     'LivenessFailedScreen': () => const LivenessFailedScreen(),
     'ReviewScreen': () => const ReviewScreen(),
     'SubmittedScreen': () => const SubmittedScreen(),
+    'CardDetailsScreen': () => const CardDetailsScreen(),
+    'CardAddedScreen': () => const CardAddedScreen(
+          walletLabel: 'Google Wallet',
+          lastFour: '4417',
+        ),
     'WalletFlowScreen': () => const WalletFlowScreen(),
   };
 

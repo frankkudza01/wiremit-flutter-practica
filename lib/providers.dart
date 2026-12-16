@@ -40,6 +40,7 @@ class OnboardingState {
     required this.documentUploaded,
     required this.livenessPassed,
     this.identityStatus = IdentityStatus.notStarted,
+    this.balanceHidden = false,
     this.documentName,
   });
 
@@ -47,6 +48,7 @@ class OnboardingState {
   final bool documentUploaded;
   final bool livenessPassed;
   final IdentityStatus identityStatus;
+  final bool balanceHidden;
   final String? documentName;
 
   bool get identityVerified => identityStatus == IdentityStatus.verified;
@@ -66,6 +68,7 @@ class OnboardingNotifier extends AsyncNotifier<OnboardingState> {
       documentUploaded: doc,
       livenessPassed: live,
       identityStatus: status,
+      balanceHidden: await prefs.isBalanceHidden(),
       documentName: await prefs.documentFileName(),
     );
   }
@@ -106,6 +109,12 @@ class OnboardingNotifier extends AsyncNotifier<OnboardingState> {
 
   Future<void> abandonIdentity() async {
     await ref.read(captureStoreProvider).clear();
+  }
+
+  Future<void> toggleBalanceHidden() async {
+    final current = state.valueOrNull?.balanceHidden ?? false;
+    await ref.read(appPrefsProvider).setBalanceHidden(!current);
+    await refresh();
   }
 }
 
