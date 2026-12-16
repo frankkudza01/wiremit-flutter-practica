@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:wiremit_app/features/dashboard/domain/dashboard.dart';
 
 class WalletProvisionResult {
@@ -23,9 +24,10 @@ abstract interface class WalletAdapter {
 class PlatformWalletAdapter implements WalletAdapter {
   @override
   String get walletLabel {
+    if (kIsWeb) return 'Google Wallet';
     if (Platform.isIOS) return 'Apple Wallet';
     if (Platform.isAndroid) return 'Google Wallet';
-    return 'Device wallet';
+    return 'Google Wallet';
   }
 
   @override

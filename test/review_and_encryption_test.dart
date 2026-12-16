@@ -26,7 +26,7 @@ void main() {
     final store = EncryptedCaptureStore(vault: vault, directory: tempDir);
     final plaintext = Uint8List.fromList(utf8.encode('passport-image-bytes'));
 
-    final file = await store.save('document', plaintext);
+    final file = (await store.save('document', plaintext))!;
     expect(await file.exists(), isTrue);
 
     final rawOnDisk = await file.readAsBytes();
@@ -57,7 +57,8 @@ void main() {
       vault: MemoryKeyVault(),
       directory: tempDir,
     );
-    final file = await store.save('document', Uint8List.fromList([1, 2, 3, 4]));
+    final file =
+        (await store.save('document', Uint8List.fromList([1, 2, 3, 4])))!;
     expect(file.existsSync(), isTrue);
 
     await tester.pumpWidget(
@@ -107,7 +108,7 @@ void main() {
       vault: MemoryKeyVault(),
       directory: tempDir,
     );
-    final file = await store.save('document', Uint8List.fromList([9, 8, 7]));
+    final file = (await store.save('document', Uint8List.fromList([9, 8, 7])))!;
     expect(file.existsSync(), isTrue);
 
     await tester.pumpWidget(
