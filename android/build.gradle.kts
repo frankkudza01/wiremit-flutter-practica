@@ -19,6 +19,26 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+subprojects {
+    if (project.name != "app") {
+        afterEvaluate {
+            if (plugins.hasPlugin("com.android.library")) {
+                extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
+                    if ((compileSdk ?: 0) < 36) {
+                        compileSdk = 36
+                    }
+                }
+                if (project.name == "camera_android_camerax") {
+                    dependencies.add(
+                        "implementation",
+                        "androidx.concurrent:concurrent-futures:1.2.0"
+                    )
+                }
+            }
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
