@@ -96,7 +96,7 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
                 ),
                 const SizedBox(height: AppTokens.space12),
                 SizedBox(
-                  height: 220,
+                  height: 180,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppTokens.radius12),
                     child: CameraFrame(
@@ -109,6 +109,19 @@ class _DocumentScreenState extends ConsumerState<DocumentScreen> {
                 ),
               const SizedBox(height: AppTokens.space12),
               Text(_tip, style: text.bodyMedium),
+              const SizedBox(height: AppTokens.space8),
+              const Wrap(
+                spacing: AppTokens.space8,
+                runSpacing: AppTokens.space8,
+                children: [
+                  StatusChip(status: WmStatus.cancelled, label: 'No glare'),
+                  StatusChip(
+                    status: WmStatus.cancelled,
+                    label: 'All corners visible',
+                  ),
+                  StatusChip(status: WmStatus.cancelled, label: 'In focus'),
+                ],
+              ),
               if (_error != null) ...[
                 const SizedBox(height: AppTokens.space8),
                 Text(

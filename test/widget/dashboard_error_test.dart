@@ -29,6 +29,7 @@ void main() {
 
     expect(find.textContaining('Could not load dashboard'), findsOneWidget);
     expect(find.textContaining('network offline'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('dashboard reflects not started, in review, and verified states',

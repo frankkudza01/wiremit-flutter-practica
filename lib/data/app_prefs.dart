@@ -8,6 +8,7 @@ abstract interface class AppPrefs {
   static const livenessPassed = 'kyc_liveness_passed';
   static const documentName = 'kyc_document_name';
   static const identityStatus = 'kyc_identity_status';
+  static const balanceHidden = 'dashboard_balance_hidden';
 
   Future<bool> isWalletProvisioned();
   Future<void> setWalletProvisioned(bool value);
@@ -21,6 +22,9 @@ abstract interface class AppPrefs {
 
   Future<IdentityStatus> getIdentityStatus();
   Future<void> setIdentityStatus(IdentityStatus status);
+
+  Future<bool> isBalanceHidden();
+  Future<void> setBalanceHidden(bool value);
 }
 
 class SecureAppPrefs implements AppPrefs {
@@ -73,6 +77,13 @@ class SecureAppPrefs implements AppPrefs {
   @override
   Future<void> setIdentityStatus(IdentityStatus status) =>
       _storage.write(key: AppPrefs.identityStatus, value: status.name);
+
+  @override
+  Future<bool> isBalanceHidden() => _readBool(AppPrefs.balanceHidden);
+
+  @override
+  Future<void> setBalanceHidden(bool value) =>
+      _writeBool(AppPrefs.balanceHidden, value);
 
   Future<bool> _readBool(String key) async {
     final raw = await _storage.read(key: key);

@@ -30,7 +30,13 @@ void main() {
     expect(find.text('Hi, Rudo'), findsOneWidget);
     expect(find.textContaining('USD 1,240.50'), findsOneWidget);
     expect(find.text('Verify your identity'), findsOneWidget);
-    expect(find.text('Add card to wallet'), findsOneWidget);
+    expect(find.text('Not in wallet'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Hide balance'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('USD ••••••'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Component gallery'), 120);
     expect(find.text('Component gallery'), findsOneWidget);
   });
 }

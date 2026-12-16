@@ -47,4 +47,13 @@ class MemoryAppPrefs implements AppPrefs {
   Future<void> setIdentityStatus(IdentityStatus status) async {
     _store[AppPrefs.identityStatus] = status.name;
   }
+
+  @override
+  Future<bool> isBalanceHidden() async =>
+      _store[AppPrefs.balanceHidden] == 'true';
+
+  @override
+  Future<void> setBalanceHidden(bool value) async {
+    _store[AppPrefs.balanceHidden] = value ? 'true' : 'false';
+  }
 }
