@@ -75,7 +75,7 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const StepIndicator(count: 2, index: 1),
+              const StepIndicator(count: 3, index: 1),
               const SizedBox(height: AppTokens.space12),
               Expanded(
                 child: Center(
@@ -116,7 +116,7 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
               const SizedBox(height: AppTokens.space16),
               if (_view.status == LivenessStatus.passed)
                 WmPrimaryButton(
-                  label: 'Finish verification',
+                  label: 'Continue to review',
                   onPressed: _finish,
                 )
               else if (_view.status == LivenessStatus.failed)
@@ -183,7 +183,7 @@ class _LivenessScreenState extends ConsumerState<LivenessScreen> {
   Future<void> _finish() async {
     await ref.read(onboardingProvider.notifier).markLivenessPassed();
     if (!mounted) return;
-    Navigator.of(context).pop();
+    await Navigator.of(context).pushReplacementNamed(IdentityRoutes.review);
   }
 
   Future<void> _openCameraIfGranted() async {

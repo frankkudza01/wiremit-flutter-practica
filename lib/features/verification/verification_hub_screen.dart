@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wm_ui/wm_ui.dart';
 import 'package:wiremit_app/core/theme/theme.dart';
 import 'package:wiremit_app/core/theme/tokens.dart';
+import 'package:wiremit_app/data/app_prefs.dart';
 import 'package:wiremit_app/features/verification/identity_routes.dart';
 import 'package:wiremit_app/providers.dart';
 
@@ -24,7 +25,7 @@ class VerificationHubScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               StepIndicator(
-                count: 2,
+                count: 3,
                 index: identityStepIndex(
                   documentUploaded: s.documentUploaded,
                   livenessPassed: s.livenessPassed,
@@ -32,9 +33,13 @@ class VerificationHubScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppTokens.space16),
               Text(
-                s.identityVerified
-                    ? 'You are verified for this session.'
-                    : 'Complete both steps to unlock full wallet features.',
+                switch (s.identityStatus) {
+                  IdentityStatus.verified => 'You are verified for this session.',
+                  IdentityStatus.inReview =>
+                    'Your verification is in review. We will update your status soon.',
+                  IdentityStatus.notStarted =>
+                    'Complete all steps to unlock full wallet features.',
+                },
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: AppTokens.space24),
@@ -44,9 +49,9 @@ class VerificationHubScreen extends ConsumerWidget {
                     ? (s.documentName ?? 'Document on file')
                     : 'Upload passport or national ID',
                 done: s.documentUploaded,
-                onTap: s.documentUploaded
-                    ? null
-                    : () => _open(context, IdentityRoutes.document),
+                onTap: s.identityStatus == IdentityStatus.notStarted
+                    ? () => _open(context, IdentityRoutes.document)
+                    : null,
               ),
               const SizedBox(height: AppTokens.space12),
               _StepTile(
@@ -56,9 +61,23 @@ class VerificationHubScreen extends ConsumerWidget {
                     : 'Short guided face scan',
                 done: s.livenessPassed,
                 enabled: s.documentUploaded,
-                onTap: s.livenessPassed
-                    ? null
-                    : () => _open(context, IdentityRoutes.liveness),
+                onTap: s.identityStatus == IdentityStatus.notStarted
+                    ? () => _open(context, IdentityRoutes.liveness)
+                    : null,
+              ),
+              const SizedBox(height: AppTokens.space12),
+              _StepTile(
+                title: 'Review and submit',
+                subtitle: switch (s.identityStatus) {
+                  IdentityStatus.verified => 'Verified',
+                  IdentityStatus.inReview => 'Submitted for review',
+                  IdentityStatus.notStarted => 'Confirm details and consent',
+                },
+                done: s.identityStatus != IdentityStatus.notStarted,
+                enabled: s.documentUploaded && s.livenessPassed,
+                onTap: s.identityStatus == IdentityStatus.notStarted
+                    ? () => _open(context, IdentityRoutes.review)
+                    : null,
               ),
             ],
           ),

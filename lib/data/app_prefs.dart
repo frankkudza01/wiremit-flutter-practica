@@ -1,10 +1,13 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+enum IdentityStatus { notStarted, inReview, verified }
+
 abstract interface class AppPrefs {
   static const walletProvisioned = 'wallet_provisioned';
   static const documentUploaded = 'kyc_document_uploaded';
   static const livenessPassed = 'kyc_liveness_passed';
   static const documentName = 'kyc_document_name';
+  static const identityStatus = 'kyc_identity_status';
 
   Future<bool> isWalletProvisioned();
   Future<void> setWalletProvisioned(bool value);
@@ -15,6 +18,9 @@ abstract interface class AppPrefs {
 
   Future<bool> isLivenessPassed();
   Future<void> setLivenessPassed(bool value);
+
+  Future<IdentityStatus> getIdentityStatus();
+  Future<void> setIdentityStatus(IdentityStatus status);
 }
 
 class SecureAppPrefs implements AppPrefs {
@@ -54,6 +60,19 @@ class SecureAppPrefs implements AppPrefs {
   @override
   Future<void> setLivenessPassed(bool value) =>
       _writeBool(AppPrefs.livenessPassed, value);
+
+  @override
+  Future<IdentityStatus> getIdentityStatus() async {
+    final raw = await _storage.read(key: AppPrefs.identityStatus);
+    return IdentityStatus.values.firstWhere(
+      (s) => s.name == raw,
+      orElse: () => IdentityStatus.notStarted,
+    );
+  }
+
+  @override
+  Future<void> setIdentityStatus(IdentityStatus status) =>
+      _storage.write(key: AppPrefs.identityStatus, value: status.name);
 
   Future<bool> _readBool(String key) async {
     final raw = await _storage.read(key: key);

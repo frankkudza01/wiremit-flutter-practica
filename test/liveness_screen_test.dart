@@ -14,6 +14,8 @@ import 'package:wiremit_app/features/verification/liveness_failed_screen.dart';
 import 'package:wiremit_app/features/verification/liveness_ring.dart';
 import 'package:wiremit_app/features/verification/liveness_screen.dart';
 import 'package:wiremit_app/features/verification/liveness_session.dart';
+import 'package:wiremit_app/features/verification/review_screen.dart';
+import 'package:wiremit_app/features/verification/submitted_screen.dart';
 import 'package:wiremit_app/features/verification/verification_hub_screen.dart';
 import 'package:wiremit_app/providers.dart';
 
@@ -41,12 +43,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
 
     expect(find.text('Check complete'), findsOneWidget);
-    expect(find.text('Finish verification'), findsOneWidget);
+    expect(find.text('Continue to review'), findsOneWidget);
 
-    await tester.tap(find.text('Finish verification'));
+    await tester.tap(find.text('Continue to review'));
     await tester.pumpAndSettle();
 
     expect(await prefs.isLivenessPassed(), isTrue);
+    expect(find.text('Review and submit'), findsOneWidget);
   });
 
   testWidgets('reduce motion keeps progress ring on whole steps',
@@ -135,6 +138,8 @@ void main() {
                   session: session,
                 ),
             IdentityRoutes.failed: (_) => const LivenessFailedScreen(),
+            IdentityRoutes.review: (_) => const ReviewScreen(),
+            IdentityRoutes.submitted: (_) => const SubmittedScreen(),
           },
         ),
       ),
@@ -154,10 +159,16 @@ void main() {
 
     clock.advance(const Duration(seconds: 2));
     await tester.pump(const Duration(milliseconds: 150));
-    await tester.tap(find.text('Finish verification'));
+    await tester.tap(find.text('Continue to review'));
     await tester.pumpAndSettle();
 
-    expect(find.text('You are verified for this session.'), findsOneWidget);
+    expect(find.text('Review and submit'), findsOneWidget);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.text('Submit verification'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verification submitted'), findsOneWidget);
     expect(await prefs.isDocumentUploaded(), isTrue);
     expect(await prefs.isLivenessPassed(), isTrue);
   });
@@ -183,6 +194,8 @@ Future<void> _pumpLiveness(
           ),
           routes: {
             IdentityRoutes.failed: (_) => const LivenessFailedScreen(),
+            IdentityRoutes.review: (_) => const ReviewScreen(),
+            IdentityRoutes.submitted: (_) => const SubmittedScreen(),
           },
         ),
       ),

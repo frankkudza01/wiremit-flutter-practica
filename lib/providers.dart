@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/security/encrypted_capture_store.dart';
 import 'data/app_prefs.dart';
 import 'data/memory_app_prefs.dart';
 import 'features/dashboard/data/mock_dashboard_repository.dart';
@@ -19,6 +20,12 @@ final appPrefsProvider = Provider<AppPrefs>((ref) {
   return SecureAppPrefs();
 });
 
+final captureStoreProvider = Provider<EncryptedCaptureStore>((ref) {
+  final vault =
+      (kIsWeb || Platform.isLinux) ? MemoryKeyVault() : SecureKeyVault();
+  return EncryptedCaptureStore(vault: vault);
+});
+
 final walletAdapterProvider = Provider<WalletAdapter>(
   (ref) => PlatformWalletAdapter(),
 );
@@ -32,15 +39,17 @@ class OnboardingState {
     required this.walletProvisioned,
     required this.documentUploaded,
     required this.livenessPassed,
+    this.identityStatus = IdentityStatus.notStarted,
     this.documentName,
   });
 
   final bool walletProvisioned;
   final bool documentUploaded;
   final bool livenessPassed;
+  final IdentityStatus identityStatus;
   final String? documentName;
 
-  bool get identityVerified => documentUploaded && livenessPassed;
+  bool get identityVerified => identityStatus == IdentityStatus.verified;
 }
 
 class OnboardingNotifier extends AsyncNotifier<OnboardingState> {
@@ -49,10 +58,14 @@ class OnboardingNotifier extends AsyncNotifier<OnboardingState> {
 
   Future<OnboardingState> _load() async {
     final prefs = ref.read(appPrefsProvider);
+    final doc = await prefs.isDocumentUploaded();
+    final live = await prefs.isLivenessPassed();
+    final status = await prefs.getIdentityStatus();
     return OnboardingState(
       walletProvisioned: await prefs.isWalletProvisioned(),
-      documentUploaded: await prefs.isDocumentUploaded(),
-      livenessPassed: await prefs.isLivenessPassed(),
+      documentUploaded: doc,
+      livenessPassed: live,
+      identityStatus: status,
       documentName: await prefs.documentFileName(),
     );
   }
@@ -77,6 +90,22 @@ class OnboardingNotifier extends AsyncNotifier<OnboardingState> {
   Future<void> markLivenessPassed() async {
     await ref.read(appPrefsProvider).setLivenessPassed(true);
     await refresh();
+  }
+
+  Future<void> submitIdentity() async {
+    await ref.read(captureStoreProvider).clear();
+    await ref.read(appPrefsProvider).setIdentityStatus(IdentityStatus.inReview);
+    await refresh();
+  }
+
+  Future<void> markIdentityVerified() async {
+    await ref.read(captureStoreProvider).clear();
+    await ref.read(appPrefsProvider).setIdentityStatus(IdentityStatus.verified);
+    await refresh();
+  }
+
+  Future<void> abandonIdentity() async {
+    await ref.read(captureStoreProvider).clear();
   }
 }
 
