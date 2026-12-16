@@ -20,6 +20,7 @@ class _ComponentGalleryScreenState
   var _segment = 0;
   var _step = 1;
   var _failDashboard = DebugFlags.failDashboard;
+  var _failLiveness = DebugFlags.failLiveness;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +60,15 @@ class _ComponentGalleryScreenState
                     DebugFlags.failDashboard = value;
                     setState(() => _failDashboard = value);
                     ref.invalidate(dashboardProvider);
+                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Fail liveness check'),
+                  value: _failLiveness,
+                  onChanged: (value) {
+                    DebugFlags.failLiveness = value;
+                    setState(() => _failLiveness = value);
                   },
                 ),
                 const _Heading('Buttons'),
